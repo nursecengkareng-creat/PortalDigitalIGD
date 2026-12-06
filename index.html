@@ -1,0 +1,2911 @@
+<!DOCTYPE html>
+<html lang="id" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Digital IGD • Akses Cepat Operasional</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: { extend: { fontFamily: { sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'] } } },
+      };
+    }
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    :root {
+      --card-opacity: 0.35;
+      --card-opacity-hover: 0.49;
+      --control-opacity-hover: 0.47;
+      --panel-opacity: 0.15;
+      --glass-blur: 10px;
+      --glass-panel-blur: 7.5px;
+      --card-rgb: 11, 24, 42;
+      --panel-rgb: 7, 17, 32;
+      --glass-border-alpha: 0.18;
+    }
+    html:not(.dark) {
+      --card-rgb: 255, 255, 255;
+      --panel-rgb: 248, 250, 252;
+      --glass-border-alpha: 0.45;
+    }
+    /* Hilangkan delay 300ms saat tap cepat tombol di browser HP */
+    button, a, [role="button"], select, input {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .glass-main-panel {
+      background-color: rgba(var(--panel-rgb), var(--panel-opacity));
+      backdrop-filter: blur(var(--glass-panel-blur));
+      -webkit-backdrop-filter: blur(var(--glass-panel-blur));
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 24px 60px -15px rgba(2, 6, 23, 0.55);
+    }
+    .glass-card {
+      background-color: rgba(var(--card-rgb), var(--card-opacity));
+      backdrop-filter: blur(var(--glass-blur));
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+      border: 1px solid rgba(255, 255, 255, var(--glass-border-alpha));
+      box-shadow: 0 8px 24px -8px rgba(2, 6, 23, 0.35), inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
+      contain: layout style;
+      transition: background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    body:not(.is-edit-mode) .glass-card {
+      transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    body:not(.is-edit-mode) .glass-card:hover {
+      background-color: rgba(var(--card-rgb), var(--card-opacity-hover));
+      border-color: rgba(56, 189, 248, 0.48);
+      box-shadow: 0 14px 30px -10px rgba(6, 182, 212, 0.25), inset 0 1px 0 0 rgba(255, 255, 255, 0.22);
+      transform: translateY(-2px);
+    }
+    /* Optimasi performa GPU saat Mode Kelola aktif agar pindah urutan 60fps tanpa lag */
+    body.is-edit-mode .glass-card {
+      backdrop-filter: blur(min(var(--glass-blur), 6px));
+      -webkit-backdrop-filter: blur(min(var(--glass-blur), 6px));
+      will-change: transform;
+    }
+    .glass-folder-card {
+      position: relative;
+    }
+    .glass-folder-card::after {
+      content: '';
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: -5px;
+      height: 5px;
+      border-bottom-left-radius: 14px;
+      border-bottom-right-radius: 14px;
+      background-color: rgba(var(--card-rgb), calc(var(--card-opacity) * 0.72));
+      border: 1px solid rgba(255, 255, 255, calc(var(--glass-border-alpha) * 0.85));
+      border-top: none;
+      pointer-events: none;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+    body:not(.is-edit-mode) .glass-folder-card:hover::after {
+      transform: translateY(1px);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+    .card-new-highlight {
+      border-color: rgba(52, 211, 153, 0.95) !important;
+      box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.85), 0 12px 32px -4px rgba(16, 185, 129, 0.55) !important;
+    }
+    .glass-control {
+      background-color: rgba(var(--card-rgb), var(--card-opacity));
+      backdrop-filter: blur(var(--glass-blur));
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+      border: 1px solid rgba(255, 255, 255, var(--glass-border-alpha));
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    }
+    .glass-control:hover { background-color: rgba(var(--card-rgb), var(--control-opacity-hover)); }
+    .dark .text-crisp { text-shadow: 0 1px 6px rgba(2, 6, 23, 0.72); }
+    html:not(.dark) .text-crisp { text-shadow: 0 1px 3px rgba(255, 255, 255, 0.65); }
+
+    @keyframes ecgGlow {
+      0%, 100% { opacity: 0.78; filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.55)); }
+      50% { opacity: 1; filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.85)); }
+    }
+    @keyframes ecgSweep { 0% { stroke-dashoffset: 1200; } 100% { stroke-dashoffset: 0; } }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.65; }
+      70%, 100% { transform: scale(1.22); opacity: 0; }
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0.15; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes syncSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .ecg-main-line { animation: ecgGlow 3.6s ease-in-out infinite; }
+    .ecg-pulse-runner { stroke-dasharray: 120 1080; animation: ecgSweep 4.2s linear infinite; }
+    .animate-pulse-ring { animation: pulseRing 2.6s cubic-bezier(0.215, 0.61, 0.355, 1) infinite; }
+    .stagger-card { animation: fadeSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .sync-spinning { animation: syncSpin 0.75s linear infinite; transform-origin: center; }
+
+    input[type="range"].glass-slider {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
+      border-radius: 9999px; background: rgba(148, 163, 184, 0.3); outline: none;
+    }
+    input[type="range"].glass-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 9999px;
+      background: linear-gradient(135deg, #2dd4bf, #0284c7); border: 2px solid #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); cursor: pointer;
+    }
+    #qrContainer img, #qrContainer canvas { margin: 0 auto; border-radius: 12px; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background-color: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+  </style>
+</head>
+
+<body class="min-h-screen font-sans antialiased text-slate-900 dark:text-slate-100 relative overflow-x-hidden selection:bg-teal-400/30">
+
+  <!-- DATA BOOTSTRAP DARI SERVER -->
+  <textarea id="gas-bootstrap" class="hidden" aria-hidden="true" readonly><?= bootstrapJson ?></textarea>
+
+  <!-- BACKGROUND LAYER -->
+  <div id="bgLayer" class="fixed inset-0 -z-20 overflow-hidden pointer-events-none select-none" aria-hidden="true">
+    <div id="customBgImage" class="hidden absolute inset-0 bg-cover bg-center bg-no-repeat"></div>
+    <div id="customBgScrim" class="hidden absolute inset-0 bg-slate-950/35"></div>
+
+    <div id="vectorBgContainer" class="absolute inset-0" style="background: radial-gradient(circle at 50% 48%, #163b4d 0%, #0d2638 42%, #071526 78%, #030a14 100%);">
+      <svg class="w-full h-full object-cover" viewBox="0 0 900 1600" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="ecgGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.45" />
+            <stop offset="25%" stop-color="#38bdf8" stop-opacity="0.95" />
+            <stop offset="55%" stop-color="#67e8f9" stop-opacity="1" />
+            <stop offset="80%" stop-color="#f43f5e" stop-opacity="0.95" />
+            <stop offset="100%" stop-color="#fb7185" stop-opacity="0.45" />
+          </linearGradient>
+          <linearGradient id="ecgRunnerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#fff" stop-opacity="0" />
+            <stop offset="50%" stop-color="#fff" stop-opacity="0.95" />
+            <stop offset="100%" stop-color="#67e8f9" stop-opacity="0" />
+          </linearGradient>
+          <pattern id="medGrid" width="45" height="45" patternUnits="userSpaceOnUse">
+            <path d="M 45 0 L 0 0 0 45" fill="none" stroke="#38bdf8" stroke-width="0.7" stroke-opacity="0.09" />
+          </pattern>
+          <radialGradient id="vignette" cx="50%" cy="50%" r="70%">
+            <stop offset="55%" stop-color="#000" stop-opacity="0" />
+            <stop offset="100%" stop-color="#020617" stop-opacity="0.75" />
+          </radialGradient>
+          <filter id="softGlow" x="-20%" y="-40%" width="140%" height="180%">
+            <feGaussianBlur stdDeviation="4" result="blur" />
+            <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+        </defs>
+
+        <rect x="0" y="520" width="900" height="520" fill="url(#medGrid)" />
+        <g transform="translate(0, 800)" filter="url(#softGlow)">
+          <path class="ecg-main-line" d="M 0,0 L 105,0 L 122,-22 L 138,0 L 154,18 L 176,-145 L 198,82 L 216,-14 L 245,0 L 268,-28 C 280,-38 292,-38 302,0 L 380,0 L 395,-20 L 410,0 L 424,18 L 446,-152 L 468,86 L 486,-16 L 512,0 L 535,-30 C 547,-40 560,-40 570,0 L 650,0 L 666,-22 L 680,0 L 694,18 L 716,-142 L 738,80 L 756,-14 L 784,0 L 806,-28 C 818,-38 830,-38 840,0 L 900,0" fill="none" stroke="url(#ecgGrad)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+          <path class="ecg-pulse-runner" d="M 0,0 L 105,0 L 122,-22 L 138,0 L 154,18 L 176,-145 L 198,82 L 216,-14 L 245,0 L 268,-28 C 280,-38 292,-38 302,0 L 380,0 L 395,-20 L 410,0 L 424,18 L 446,-152 L 468,86 L 486,-16 L 512,0 L 535,-30 C 547,-40 560,-40 570,0 L 650,0 L 666,-22 L 680,0 L 694,18 L 716,-142 L 738,80 L 756,-14 L 784,0 L 806,-28 C 818,-38 830,-38 840,0 L 900,0" fill="none" stroke="url(#ecgRunnerGrad)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+
+        <g fill="none" stroke="#93c5fd" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.32">
+          <path transform="translate(795,225)" d="M22 0h18v22h22v18H40v22H22V40H0V22h22V0z" />
+          <path transform="translate(46,450)" d="M22 0h18v22h22v18H40v22H22V40H0V22h22V0z" />
+          <path transform="translate(800,1160)" d="M22 0h18v22h22v18H40v22H22V40H0V22h22V0z" />
+          <path transform="translate(765,1465) scale(1.25)" d="M22 0h18v22h22v18H40v22H22V40H0V22h22V0z" />
+          <path transform="translate(725,78) scale(1.15)" stroke="#67e8f9" d="M0 45h28l10-36 12 64 12-40 8 12h36" />
+          <path transform="translate(230,35) scale(0.95)" d="M44 76S8 52 8 28c0-12 9-21 20-21 7 0 13 4 16 10 3-6 9-10 16-10 11 0 20 9 20 21 0 24-36 48-36 48z" />
+          <path transform="translate(645,1405) scale(0.88)" d="M44 76S8 52 8 28c0-12 9-21 20-21 7 0 13 4 16 10 3-6 9-10 16-10 11 0 20 9 20 21 0 24-36 48-36 48z" />
+        </g>
+        <rect x="0" y="0" width="900" height="1600" fill="url(#vignette)" />
+      </svg>
+    </div>
+  </div>
+
+  <!-- CONTAINER UTAMA -->
+  <div class="min-h-screen flex flex-col items-center justify-center sm:py-8 sm:px-4">
+    <main class="glass-main-panel w-full sm:max-w-md min-h-screen sm:min-h-0 sm:rounded-[32px] sm:border px-5 pt-5 pb-7 relative flex flex-col justify-between transition-colors duration-300">
+      <div>
+        <!-- Top Status Bar -->
+        <div class="flex items-center justify-between gap-2 mb-5">
+          <button id="syncRefreshBtn" type="button" title="Sinkronisasi ulang dari server" class="glass-control inline-flex items-center gap-2 px-3 py-1.5 rounded-full active:scale-95 cursor-pointer">
+            <span class="relative flex h-2 w-2">
+              <span id="netStatusPing" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span id="netStatusDot" class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+            </span>
+            <span id="netStatusText" class="text-[11px] font-bold tracking-wide text-emerald-700 dark:text-emerald-300 uppercase">Cloud Sync</span>
+            <svg id="syncIcon" class="w-3.5 h-3.5 text-slate-600 dark:text-cyan-200/80" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
+
+          <div class="flex items-center gap-1.5">
+            <button id="adminLockBtn" type="button" title="Klik untuk membuka kunci Admin" class="glass-control inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-slate-800 dark:text-slate-100 text-[11px] font-bold active:scale-95 cursor-pointer">
+              <span id="adminLockIcon" class="inline-flex items-center">
+                <svg class="w-3.5 h-3.5 text-slate-500 dark:text-slate-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                </svg>
+              </span>
+              <span id="adminLockLabel" class="inline">Kunci</span>
+            </button>
+
+            <button id="themeToggleBtn" type="button" aria-label="Ubah tema" class="glass-control inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-slate-800 dark:text-slate-100 text-xs font-semibold active:scale-95 cursor-pointer">
+              <svg id="sunIcon" class="w-4 h-4 text-amber-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="4" /><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+              <svg id="moonIcon" class="w-4 h-4 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+              </svg>
+              <span id="themeLabel">Terang</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Header & Jam Digital WIB (Tampil di Beranda Utama) -->
+        <header id="portalHeroHeader" class="flex flex-col items-center text-center mb-5">
+          <div class="relative mb-3.5">
+            <div class="animate-pulse-ring absolute inset-0 rounded-full bg-gradient-to-tr from-cyan-400 to-teal-400 opacity-60"></div>
+            <div class="relative w-20 h-20 rounded-full bg-gradient-to-br from-cyan-400 via-teal-500 to-emerald-500 p-[2px] shadow-lg shadow-cyan-500/30">
+              <div class="w-full h-full rounded-full bg-slate-950/75 backdrop-blur-md flex items-center justify-center">
+                <svg class="w-11 h-11 text-cyan-300" viewBox="0 0 48 48" fill="none">
+                  <rect x="19" y="7" width="10" height="34" rx="3" fill="currentColor" fill-opacity="0.18" />
+                  <rect x="7" y="19" width="34" height="10" rx="3" fill="currentColor" fill-opacity="0.18" />
+                  <path d="M8 25H15L18.5 16L23 32L27 21L30 25H40" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                  <circle cx="38" cy="11" r="3" fill="#f43f5e" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-center gap-1.5">
+            <h1 class="text-crisp text-2xl font-extrabold tracking-tight text-white">Portal Digital IGD</h1>
+            <span title="Portal Resmi Internal" class="inline-flex items-center justify-center text-cyan-400 drop-shadow">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                <path fill-rule="evenodd" d="M8.603 3.799A4.49 4.49 0 0112 2.25c1.357 0 2.573.6 3.397 1.549a4.49 4.49 0 013.498 1.307 4.491 4.491 0 011.307 3.497A4.49 4.49 0 0121.75 12a4.49 4.49 0 01-1.549 3.397 4.491 4.491 0 01-1.307 3.497 4.491 4.491 0 01-3.497 1.307A4.49 4.49 0 0112 21.75a4.49 4.49 0 01-3.397-1.549 4.49 4.49 0 01-3.498-1.306 4.491 4.491 0 01-1.307-3.498A4.49 4.49 0 012.25 12c0-1.357.6-2.573 1.549-3.397a4.49 4.49 0 011.307-3.497 4.49 4.49 0 013.497-1.307zm7.007 6.387a.75.75 0 10-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.14-.094l3.75-5.25z" clip-rule="evenodd" />
+              </svg>
+            </span>
+          </div>
+          <p class="mt-1 text-xs sm:text-sm font-medium text-cyan-100/85 drop-shadow">Akses Cepat Operasional, Pelaporan &amp; Dokumen IGD</p>
+
+          <div class="glass-control mt-4 w-full rounded-2xl px-4 py-3 text-center">
+            <div id="liveDate" class="text-crisp text-[11px] font-semibold text-slate-600 dark:text-cyan-100/80">Memuat tanggal...</div>
+            <div id="liveClock" class="text-crisp text-lg font-extrabold tracking-tight text-slate-900 dark:text-white tabular-nums mt-0.5">--:--:-- WIB</div>
+          </div>
+        </header>
+
+        <!-- Header Folder Aktif (Tampil saat membuka Folder bergaya Taplink) -->
+        <section id="folderViewHeader" class="hidden mb-4 stagger-card">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <button id="folderBackBtn" type="button" class="glass-control inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-800 dark:text-white active:scale-95 cursor-pointer">
+              <svg class="w-4 h-4 text-teal-600 dark:text-cyan-300" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+              <span>Kembali</span>
+            </button>
+            <nav id="folderBreadcrumbs" aria-label="Navigasi Folder" class="flex items-center gap-1 text-[11px] font-semibold text-slate-600 dark:text-cyan-100/80 overflow-x-auto max-w-[66%] whitespace-nowrap"></nav>
+          </div>
+
+          <div class="glass-control rounded-2xl p-3.5 flex items-center gap-3.5">
+            <div id="activeFolderIcon" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 shadow-lg flex items-center justify-center shrink-0 ring-1 ring-white/20"></div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2">
+                <h2 id="activeFolderTitle" class="text-crisp text-base font-extrabold text-slate-900 dark:text-white truncate">Nama Folder</h2>
+                <span id="activeFolderCount" class="shrink-0 px-2 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/35 text-[10px] font-bold text-teal-800 dark:text-cyan-200">0 Item</span>
+              </div>
+              <p id="activeFolderSubtitle" class="text-crisp text-xs font-medium text-slate-700 dark:text-slate-200/85 truncate mt-0.5">Kumpulan tautan di dalam folder</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tombol Aksi Utama -->
+        <div class="flex items-center gap-2.5 mb-3.5">
+          <button id="openAddModalBtn" type="button" class="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-2xl bg-gradient-to-r from-teal-500/85 to-cyan-600/85 hover:from-teal-400 hover:to-cyan-500 backdrop-blur-md border border-cyan-300/35 text-white text-xs font-bold shadow-lg shadow-cyan-950/40 transition-all active:scale-95 cursor-pointer">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+            <span id="addBtnLabel">Tambah Link / Folder</span>
+          </button>
+
+          <button id="toggleEditModeBtn" type="button" aria-pressed="false" class="glass-control inline-flex items-center justify-center gap-1.5 py-2.5 px-3.5 rounded-2xl text-slate-800 dark:text-slate-100 text-xs font-bold active:scale-95 cursor-pointer shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+            <span id="editModeLabel">Kelola</span>
+          </button>
+        </div>
+
+        <!-- Pencarian Cepat -->
+        <div class="relative mb-4">
+          <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500 dark:text-cyan-200/70">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><path stroke-linecap="round" d="M21 21l-4.35-4.35" /></svg>
+          </div>
+          <input id="searchInput" type="text" placeholder="Cari tautan atau folder IGD..." class="glass-control w-full pl-10 pr-9 py-2.5 rounded-2xl text-xs font-semibold text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-300/70 focus:outline-none focus:ring-2 focus:ring-cyan-400/60" />
+          <button id="clearSearchBtn" type="button" aria-label="Hapus pencarian" class="hidden absolute inset-y-0 right-0 items-center pr-3 text-slate-400 hover:text-white cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+          </button>
+        </div>
+
+        <!-- Banner Mode Kelola -->
+        <div id="editModeBanner" class="hidden mb-3 px-3.5 py-2 rounded-xl bg-amber-500/20 backdrop-blur-md border border-amber-400/40 text-amber-100 text-[11px] font-semibold flex items-center justify-between gap-2">
+          <span id="editModeStatusText">Mode Kelola Aktif: Gunakan ▲▼ untuk geser urutan cepat.</span>
+          <button type="button" id="finishEditModeBtn" class="underline font-bold cursor-pointer ml-1 shrink-0">Selesai</button>
+        </div>
+
+        <!-- Daftar Kartu Tautan & Folder -->
+        <section id="linksContainer" class="space-y-3.5" aria-label="Daftar Tautan IGD"></section>
+
+        <div id="emptyState" class="glass-control hidden text-center py-8 px-4 rounded-2xl border-dashed">
+          <p id="emptyStateTitle" class="text-crisp text-sm font-bold text-slate-800 dark:text-white">Tautan tidak ditemukan</p>
+          <p id="emptyStateDesc" class="text-xs text-slate-600 dark:text-slate-300 mt-1">Coba kata kunci lain atau tambahkan tautan baru.</p>
+          <button id="emptyFolderAddBtn" type="button" class="hidden mt-3.5 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-600 text-white text-xs font-bold shadow cursor-pointer active:scale-95">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+            <span>Tambah Link ke Folder Ini</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- FOOTER & PENGATURAN -->
+      <footer class="mt-7 pt-5 border-t border-white/15">
+        <div class="grid grid-cols-2 gap-2.5 mb-4">
+          <button id="sharePortalBtn" type="button" class="glass-control flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-2xl text-slate-800 dark:text-slate-100 text-xs font-bold active:scale-95 cursor-pointer">
+            <svg class="w-4 h-4 text-teal-600 dark:text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" /></svg>
+            <span>Bagikan Portal</span>
+          </button>
+
+          <button id="openQrModalBtn" type="button" class="flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-2xl bg-white/90 hover:bg-white text-slate-900 text-xs font-bold shadow-lg shadow-slate-950/30 transition-all active:scale-95 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 013.75 9.375v-4.5zM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 01-1.125-1.125v-4.5zM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0113.5 9.375v-4.5zM13.5 13.5h.008v.008H13.5V13.5zm0 3h.008v.008H13.5V16.5zm3-3h.008v.008H16.5V13.5zm3 0h.008v.008H19.5V13.5zm-3 3h.008v.008H16.5V16.5zm3 0h.008v.008H19.5V16.5zm-3 3h.008v.008H16.5V19.5zm3 0h.008v.008H19.5V19.5zm-6 0h.008v.008H13.5V19.5z" /></svg>
+            <span>Bagikan &amp; QR</span>
+          </button>
+        </div>
+
+        <div class="text-center">
+          <button id="toggleSettingsBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold text-cyan-100/80 hover:text-white hover:bg-white/10 transition-all cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><circle cx="12" cy="12" r="3" /></svg>
+            <span>Pengaturan &amp; Backup Data</span>
+            <svg id="settingsChevron" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+          </button>
+
+          <div id="settingsDrawer" class="hidden mt-3 p-4 rounded-2xl bg-slate-950/80 backdrop-blur-xl border border-white/15 text-left space-y-4 shadow-xl">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-300">Transparansi Menu &amp; Kaca</span>
+                <button id="resetAppearanceBtn" type="button" class="text-[10px] font-bold text-slate-300 hover:text-white underline cursor-pointer">Reset Tampilan</button>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" data-preset="ultra" class="preset-btn py-1.5 px-2 rounded-lg bg-white/10 hover:bg-cyan-500/25 border border-white/15 text-[10px] font-bold text-slate-100 cursor-pointer">Ultra Bening</button>
+                <button type="button" data-preset="balanced" class="preset-btn py-1.5 px-2 rounded-lg bg-white/10 hover:bg-cyan-500/25 border border-white/15 text-[10px] font-bold text-slate-100 cursor-pointer">Seimbang</button>
+                <button type="button" data-preset="solid" class="preset-btn py-1.5 px-2 rounded-lg bg-white/10 hover:bg-cyan-500/25 border border-white/15 text-[10px] font-bold text-slate-100 cursor-pointer">Fokus Baca</button>
+              </div>
+              <div>
+                <div class="flex justify-between text-[11px] font-semibold text-slate-200 mb-1">
+                  <label for="cardOpacitySlider">Ketidaktembusan Menu / Kartu</label>
+                  <span id="cardOpacityValue" class="font-bold text-cyan-300 tabular-nums">35%</span>
+                </div>
+                <input id="cardOpacitySlider" type="range" min="10" max="95" value="35" class="glass-slider" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[11px] font-semibold text-slate-200 mb-1">
+                  <label for="panelOpacitySlider">Ketidaktembusan Bingkai Utama</label>
+                  <span id="panelOpacityValue" class="font-bold text-cyan-300 tabular-nums">15%</span>
+                </div>
+                <input id="panelOpacitySlider" type="range" min="0" max="85" value="15" class="glass-slider" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[11px] font-semibold text-slate-200 mb-1">
+                  <label for="glassBlurSlider">Efek Blur Kaca (Glassmorphism)</label>
+                  <span id="glassBlurValue" class="font-bold text-cyan-300 tabular-nums">10 px</span>
+                </div>
+                <input id="glassBlurSlider" type="range" min="0" max="20" value="10" class="glass-slider" />
+              </div>
+            </div>
+
+            <hr class="border-white/10" />
+
+            <div class="space-y-2">
+              <span class="block text-[11px] font-extrabold uppercase tracking-wider text-cyan-300">Background &amp; Tampilan Global</span>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="uploadBgBtn" type="button" class="py-2 px-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-bold text-white cursor-pointer">Upload Gambar</button>
+                <button id="resetBgBtn" type="button" class="py-2 px-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-bold text-cyan-200 cursor-pointer">Reset Vektor IGD</button>
+              </div>
+              <button id="saveGlobalAppearanceBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/35 text-[11px] font-bold text-cyan-200 cursor-pointer">
+                Terapkan Tampilan &amp; Background ke Semua Perangkat
+              </button>
+              <input id="bgFileInput" type="file" accept="image/*" class="hidden" />
+            </div>
+
+            <hr class="border-white/10" />
+
+            <div class="space-y-2">
+              <span class="block text-[11px] font-extrabold uppercase tracking-wider text-cyan-300">Backup, Restore &amp; Keamanan</span>
+              <div class="grid grid-cols-3 gap-2">
+                <button id="exportJsonBtn" type="button" class="py-2 px-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-bold text-white cursor-pointer">Export JSON</button>
+                <button id="importJsonBtn" type="button" class="py-2 px-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-bold text-white cursor-pointer">Import JSON</button>
+                <button id="resetDefaultBtn" type="button" class="py-2 px-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/35 text-[11px] font-bold text-rose-200 cursor-pointer">Reset Link</button>
+              </div>
+              <button id="openChangePinBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-bold text-slate-200 cursor-pointer">
+                Ubah PIN Admin
+              </button>
+              <input id="importFileInput" type="file" accept=".json,application/json" class="hidden" />
+            </div>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- MODAL 1: TAMBAH / EDIT LINK ATAU FOLDER -->
+  <div id="linkModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center sm:p-4 bg-slate-950/70 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="w-full sm:max-w-md max-h-[92vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800 shrink-0">
+        <div>
+          <h3 id="linkModalTitle" class="text-base font-extrabold text-slate-900 dark:text-white">Tambah Link / Folder</h3>
+          <p id="linkModalSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400">Pilih tipe Link langsung atau Folder berisi kumpulan link</p>
+        </div>
+        <button id="closeLinkModalBtn" type="button" aria-label="Tutup" class="p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:text-slate-200 dark:hover:bg-slate-800 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <form id="linkForm" class="p-5 space-y-4 overflow-y-auto custom-scroll flex-1">
+        <input type="hidden" id="editLinkId" value="" />
+
+        <!-- Pilihan Tipe Item (Link vs Folder) -->
+        <div id="itemTypeToggleWrap">
+          <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Tipe Menu</span>
+          <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80">
+            <button id="typeBtnLink" type="button" data-item-type="link" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path stroke-linecap="round" stroke-linejoin="round" d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+              <span>Link Langsung</span>
+            </button>
+            <button id="typeBtnFolder" type="button" data-item-type="folder" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>
+              <span>Folder / Grup</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Pratinjau Kartu</span>
+          <div id="liveCardPreview" class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 flex items-center gap-3"></div>
+        </div>
+
+        <div id="parentFolderFieldWrap">
+          <label for="inputParentFolder" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">Lokasi Penyimpanan</label>
+          <select id="inputParentFolder" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
+        </div>
+
+        <div>
+          <label id="titleFieldLabel" for="inputTitle" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">Judul Link <span class="text-rose-500">*</span></label>
+          <input id="inputTitle" type="text" required placeholder="Contoh: Jadwal Dokter, Stok Obat, Grup WA IGD..." class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+
+        <div id="urlFieldWrap">
+          <label for="inputUrl" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">URL Tautan <span class="text-rose-500">*</span></label>
+          <input id="inputUrl" type="text" required placeholder="https://... atau drive.google.com/..." class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          <p id="gasUrlHint" class="hidden mt-1.5 text-[11px] font-semibold text-teal-600 dark:text-cyan-300">✓ URL Google Apps Script otomatis dioptimalkan agar bebas error di HP multi-akun Gmail.</p>
+        </div>
+
+        <div>
+          <label for="inputSubtitle" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">Deskripsi Singkat <span class="text-slate-400 font-normal">(opsional)</span></label>
+          <input id="inputSubtitle" type="text" placeholder="Keterangan singkat di bawah judul" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+
+        <div>
+          <span class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-2">Warna Aksen Ikon</span>
+          <div id="accentPalette" class="flex items-center gap-2 flex-wrap"></div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-xs font-bold text-slate-700 dark:text-slate-200">Pilih Ikon</span>
+            <span id="modalIconEngineStatus" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold"></span>
+          </div>
+
+          <!-- Tab Sumber & Gaya Ikon Online -->
+          <div id="iconSourceTabs" class="flex items-center gap-1.5 overflow-x-auto pb-1 custom-scroll"></div>
+
+          <!-- Pencarian & Tag Cepat (Sembunyi saat tab Emoji/URL aktif) -->
+          <div id="onlineIconSearchControls" class="space-y-2.5">
+            <div class="relative">
+              <input id="manualIconSearch" type="text" placeholder="Cari ribuan ikon unik (mis. ambulans, 3d, obat, lab, wa)..." class="w-full pl-3 pr-9 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              <div id="iconSearchSpinner" class="hidden absolute inset-y-0 right-2.5 items-center">
+                <svg class="animate-spin w-4 h-4 text-teal-500" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" /><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" /></svg>
+              </div>
+            </div>
+            <div id="iconQuickTags" class="flex items-center gap-1.5 flex-wrap"></div>
+          </div>
+
+          <!-- Panel Custom Emoji & URL Gambar/SVG -->
+          <div id="customIconPanel" class="hidden space-y-3 p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+            <div>
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Pilih Emoji Cepat atau Ketik Sendiri</span>
+              <div id="customEmojiGrid" class="grid grid-cols-7 gap-1.5 mb-2"></div>
+              <div class="flex items-center gap-1.5">
+                <input id="inputCustomEmoji" type="text" maxlength="8" placeholder="Atau tempel emoji lain (mis. 🩺)" class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                <button id="applyCustomEmojiBtn" type="button" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-[11px] font-bold cursor-pointer">Pakai</button>
+              </div>
+            </div>
+            <hr class="border-slate-200 dark:border-slate-800" />
+            <div>
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">URL Gambar / SVG Ikon Custom</span>
+              <p class="text-[10px] text-slate-400 mb-1.5">Tempel URL langsung (.svg / .png / .webp) dari Icons8, Flaticon, SVGRepo, dll.</p>
+              <div class="flex items-center gap-1.5">
+                <input id="inputCustomIconUrl" type="text" placeholder="https://.../icon.png atau .svg" class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                <button id="applyCustomUrlBtn" type="button" class="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] font-bold cursor-pointer">Terapkan</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="faviconSuggestionWrap" class="hidden">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Logo Situs Terdeteksi</span>
+            <div id="faviconSuggestionContainer" class="flex items-center gap-2"></div>
+          </div>
+          <div id="onlineIconsWrap" class="hidden space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span id="onlineIconsHeading" class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Saran Ikon Online</span>
+              <span id="onlineIconsCount" class="text-[10px] font-bold text-teal-600 dark:text-cyan-300"></span>
+            </div>
+            <div id="onlineIconsGrid" class="grid grid-cols-5 gap-2 max-h-52 overflow-y-auto custom-scroll pr-1"></div>
+            <button id="loadMoreIconsBtn" type="button" class="hidden w-full py-1.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-teal-600 dark:text-cyan-300 cursor-pointer">Muat Lebih Banyak Ikon</button>
+          </div>
+          <div>
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Ikon Lokal (Tersedia Offline)</span>
+            <div id="localIconsGrid" class="grid grid-cols-6 gap-1.5 max-h-32 overflow-y-auto custom-scroll pr-1"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 pt-2">
+          <button type="button" id="cancelLinkModalBtn" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer">Batal</button>
+          <button id="submitLinkBtn" type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-500 hover:to-cyan-500 text-white text-xs font-bold shadow-md shadow-teal-500/20 active:scale-95 cursor-pointer disabled:opacity-60">Simpan Link</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: QR CODE -->
+  <div id="qrModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl p-6 relative">
+      <button id="closeQrModalBtn" type="button" aria-label="Tutup" class="absolute top-4 right-4 p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:text-slate-200 dark:hover:bg-slate-800 cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+      </button>
+      <div class="text-center mb-4">
+        <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">QR Code Akses Cepat</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Pindai kamera ponsel untuk langsung membuka tautan</p>
+      </div>
+      <div class="mb-4">
+        <label for="qrTargetSelect" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Pilih Tautan:</label>
+        <select id="qrTargetSelect" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 flex items-center justify-center min-h-[212px]">
+        <div id="qrContainer"></div>
+      </div>
+      <p class="mt-2.5 text-[10px] text-center text-slate-500 dark:text-slate-400">Link otomatis dioptimalkan untuk HP dengan banyak akun Gmail.</p>
+      <div class="mt-3 flex items-center gap-2">
+        <button id="copyQrUrlBtn" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-bold active:scale-95 cursor-pointer">Salin Link</button>
+        <button id="downloadQrBtn" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold active:scale-95 cursor-pointer">Download QR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: KONFIRMASI -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="w-full max-w-xs rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl p-5 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto mb-3">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" /></svg>
+      </div>
+      <h3 id="confirmTitle" class="text-base font-extrabold text-slate-900 dark:text-white">Konfirmasi</h3>
+      <p id="confirmMessage" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 mb-5">Apakah Anda yakin?</p>
+      <div class="flex items-center gap-2.5">
+        <button id="confirmCancelBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer">Batal</button>
+        <button id="confirmOkBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: VERIFIKASI PIN ADMIN -->
+  <div id="pinModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="w-full max-w-xs rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl p-5 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-cyan-50 dark:bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 flex items-center justify-center mx-auto mb-3">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" /></svg>
+      </div>
+      <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Akses Admin IGD</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">Masukkan PIN Admin untuk mengelola data portal secara global.</p>
+      <form id="pinForm" class="space-y-3">
+        <input id="inputAdminPin" type="password" inputmode="numeric" autocomplete="off" required placeholder="Masukkan PIN Admin" class="w-full text-center tracking-widest rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        <p id="pinErrorMsg" class="hidden text-[11px] font-semibold text-rose-500"></p>
+        <div class="flex items-center gap-2.5 pt-1">
+          <button id="cancelPinModalBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer">Batal</button>
+          <button id="submitPinBtn" type="submit" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-500 hover:to-cyan-500 text-white text-xs font-bold cursor-pointer disabled:opacity-60">Buka Kunci</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 5: UBAH PIN ADMIN (2 LANGKAH) -->
+  <div id="changePinModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="w-full max-w-xs rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl p-5">
+      <div class="text-center mb-4">
+        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Ubah PIN Admin</h3>
+        <p id="changePinStepSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Langkah 1 dari 2: Verifikasi PIN Admin saat ini.</p>
+      </div>
+
+      <form id="verifyOldPinForm" class="space-y-3">
+        <div>
+          <label for="inputOldPin" class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">PIN Admin Saat Ini</label>
+          <input id="inputOldPin" type="password" inputmode="numeric" autocomplete="off" required placeholder="Masukkan PIN saat ini" class="w-full text-center tracking-widest rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2.5 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+        <p id="verifyOldPinErrorMsg" class="hidden text-[11px] font-semibold text-rose-500 text-center"></p>
+        <div class="flex items-center gap-2.5 pt-1">
+          <button id="cancelChangePinBtn1" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer">Batal</button>
+          <button id="verifyOldPinBtn" type="submit" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-500 hover:to-cyan-500 text-white text-xs font-bold cursor-pointer disabled:opacity-60">Verifikasi PIN</button>
+        </div>
+      </form>
+
+      <form id="saveNewPinForm" class="hidden space-y-3">
+        <div class="px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold text-center">PIN saat ini terverifikasi</div>
+        <div>
+          <label for="inputNewPin" class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">PIN Baru (4–16 karakter)</label>
+          <input id="inputNewPin" type="password" inputmode="numeric" autocomplete="off" required minlength="4" maxlength="16" placeholder="Masukkan PIN baru" class="w-full text-center tracking-widest rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+        <div>
+          <label for="inputConfirmNewPin" class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Konfirmasi PIN Baru</label>
+          <input id="inputConfirmNewPin" type="password" inputmode="numeric" autocomplete="off" required minlength="4" maxlength="16" placeholder="Ulangi PIN baru" class="w-full text-center tracking-widest rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+        <p id="saveNewPinErrorMsg" class="hidden text-[11px] font-semibold text-rose-500 text-center"></p>
+        <div class="flex items-center gap-2.5 pt-1">
+          <button id="cancelChangePinBtn2" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer">Batal</button>
+          <button id="submitChangePinBtn" type="submit" class="flex-1 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold cursor-pointer disabled:opacity-60">Simpan PIN Baru</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+    <div id="toastBox" class="flex items-center gap-2 px-4 py-2.5 rounded-full bg-emerald-950/95 border border-emerald-400/60 text-emerald-50 text-xs font-bold shadow-xl backdrop-blur-md whitespace-nowrap">
+      <svg id="toastIcon" class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+      <span id="toastMessage">Berhasil!</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var HTTPS = 'https:' + '//';
+      var MAX_FOLDER_DEPTH = 3;
+      var $ = function (id) { return document.getElementById(id); };
+
+      /* 0. NORMALISASI URL ANTI MULTI-LOGIN GOOGLE (/macros/u/3/s/ -> /a/gmail.com/macros/s/) */
+      var normalizeGasUrl = function (url) {
+        var s = String(url || '').trim();
+        if (!s) return '';
+        // Hapus segmen multi-akun Google (/u/0/, /u/1/, /u/3/, dst.) pada Drive & Docs
+        s = s.replace(/^(https:\/\/(?:drive|docs)\.google\.com\/(?:drive|spreadsheets|document|presentation|forms))\/u\/\d+\//i, '$1/');
+
+        // Pertahankan URL Workspace custom domain (/a/macros/domain.com/s/...)
+        var gasCustom = s.match(/^https:\/\/script\.google\.com\/a\/macros\/([^/]+)\/s\/([^/?#]+)(\/(?:exec|dev)(?:[?#].*)?)$/i);
+        if (gasCustom) {
+          return HTTPS + 'script.google.com/a/macros/' + gasCustom[1] + '/s/' + gasCustom[2] + gasCustom[3];
+        }
+
+        // Konversi URL GAS standar atau yang terjebak /macros/u/3/s/ ke jalur aman multi-akun
+        var gasMatch = s.match(/^https:\/\/script\.google\.com\/(?:a\/gmail\.com\/)?macros\/(?:u\/\d+\/)?s\/([^/?#]+)(\/(?:exec|dev)(?:[?#].*)?)$/i);
+        if (gasMatch) {
+          return HTTPS + 'script.google.com/a/gmail.com/macros/s/' + gasMatch[1] + gasMatch[2];
+        }
+        return s;
+      };
+
+      var toStandardGasExec = function (url) {
+        var s = String(url || '').trim();
+        var m = s.match(/^https:\/\/script\.google\.com\/(?:a\/(?:macros\/[^/]+\/|[^/]+\/))?macros\/(?:u\/\d+\/)?s\/([^/?#]+)(\/(?:exec|dev)(?:[?#].*)?)$/i);
+        return m ? (HTTPS + 'script.google.com/macros/s/' + m[1] + m[2]) : s;
+      };
+
+      /* 1. BOOTSTRAP & KONEKSI SERVER GAS (google.script.run + doPost Fallback) */
+      var BOOT = null;
+      try {
+        var bootEl = $('gas-bootstrap');
+        var rawBoot = bootEl ? String(bootEl.value || bootEl.textContent || '').trim() : '';
+        if (rawBoot && rawBoot.charAt(0) === '{') BOOT = JSON.parse(rawBoot);
+      } catch (e) {}
+
+      var SERVER_URL = (BOOT && typeof BOOT.webAppUrl === 'string') ? toStandardGasExec(BOOT.webAppUrl) : '';
+      var SAFE_SERVER_URL = (BOOT && typeof BOOT.safeWebAppUrl === 'string' && BOOT.safeWebAppUrl)
+        ? normalizeGasUrl(BOOT.safeWebAppUrl)
+        : normalizeGasUrl(SERVER_URL);
+      var INIT_DATA = (BOOT && BOOT.initialData) ? BOOT.initialData : null;
+
+      var getExecUrl = function () {
+        if (SAFE_SERVER_URL && SAFE_SERVER_URL.indexOf('/exec') !== -1) return SAFE_SERVER_URL;
+        if (SERVER_URL && SERVER_URL.indexOf('/exec') !== -1) return normalizeGasUrl(SERVER_URL);
+        try {
+          if (document.referrer && document.referrer.indexOf(HTTPS + 'script.google.com/') === 0 && document.referrer.indexOf('/exec') !== -1) {
+            return normalizeGasUrl(document.referrer.split('?')[0]);
+          }
+        } catch (e) {}
+        return '';
+      };
+
+      var PORTAL_URL = SAFE_SERVER_URL || getExecUrl() || normalizeGasUrl(window.location.href);
+      var hasGasRpc = function () { return Boolean(typeof google !== 'undefined' && google.script && google.script.run); };
+      var hasBackend = function () { return hasGasRpc() || Boolean(getExecUrl()); };
+
+      var STORE = {
+        LINKS: 'portal_igd_links_v4',
+        APP: 'portal_igd_appearance_v4',
+        BG: 'portal_igd_custom_bg_v4',
+        PIN_SESSION: 'portal_igd_admin_pin_session_v4',
+        PIN_LOCAL: 'portal_igd_local_pin_v4',
+      };
+
+      var storage = {
+        get: function (k, sess) { try { return (sess ? sessionStorage : localStorage).getItem(k); } catch (e) { return null; } },
+        set: function (k, v, sess) { try { (sess ? sessionStorage : localStorage).setItem(k, v); } catch (e) {} },
+        del: function (k, sess) { try { (sess ? sessionStorage : localStorage).removeItem(k); } catch (e) {} },
+      };
+
+      var postJsonToEndpoint = function (url, action, args) {
+        return fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: action, args: args }),
+          redirect: 'follow',
+        })
+          .then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.text();
+          })
+          .then(function (txt) {
+            var trimmed = String(txt || '').trim();
+            if (trimmed.charAt(0) !== '{') {
+              throw new Error('Server belum diperbarui. Silakan Deploy > Versi baru di Apps Script.');
+            }
+            return JSON.parse(trimmed);
+          });
+      };
+
+      var callPostFallback = function (action, args) {
+        var primaryUrl = getExecUrl();
+        if (!primaryUrl) return Promise.reject(new Error('URL server tidak tersedia.'));
+        return postJsonToEndpoint(primaryUrl, action, args).catch(function (firstErr) {
+          var altUrl = toStandardGasExec(primaryUrl);
+          if (altUrl && altUrl !== primaryUrl) {
+            return postJsonToEndpoint(altUrl, action, args);
+          }
+          throw firstErr;
+        });
+      };
+
+      var callServer = function (action, a1, a2, a3) {
+        if (!hasBackend()) return Promise.reject(new Error('Bukan lingkungan Apps Script'));
+        return new Promise(function (resolve, reject) {
+          var settled = false;
+          var fbStarted = false;
+          var args = [a1, a2, a3];
+
+          var finish = function (res) {
+            if (settled) return;
+            settled = true;
+            clearTimeout(fbTimer);
+            clearTimeout(hardTimer);
+            resolve(res);
+          };
+
+          var fail = function (msg) {
+            if (settled) return;
+            settled = true;
+            clearTimeout(fbTimer);
+            clearTimeout(hardTimer);
+            reject(new Error(msg || 'Waktu koneksi ke server habis. Silakan coba lagi.'));
+          };
+
+          var startFallback = function (reason) {
+            if (settled || fbStarted) return;
+            fbStarted = true;
+            if (!getExecUrl()) {
+              fail(reason);
+              return;
+            }
+            callPostFallback(action, args).then(finish).catch(function (err) {
+              fail((err && err.message) || reason);
+            });
+          };
+
+          var fbTimer = setTimeout(function () { startFallback('Waktu koneksi ke server habis. Silakan coba lagi.'); }, 2500);
+          var hardTimer = setTimeout(function () { fail('Waktu koneksi ke server habis. Silakan coba lagi.'); }, 20000);
+
+          if (!hasGasRpc()) {
+            startFallback('Gagal terhubung ke server Cloud.');
+            return;
+          }
+
+          try {
+            var run = google.script.run.withSuccessHandler(finish).withFailureHandler(function (err) {
+              startFallback((err && err.message) || 'Gagal terhubung ke server Cloud.');
+            });
+            if (action === 'getPortalData') run.getPortalData();
+            else if (action === 'verifyAdminPin') run.verifyAdminPin(a1);
+            else if (action === 'savePortalLinks') run.savePortalLinks(a1, a2);
+            else if (action === 'saveGlobalAppearance') run.saveGlobalAppearance(a1, a2, a3);
+            else if (action === 'changeAdminPin') run.changeAdminPin(a1, a2);
+            else fail('Aksi server tidak dikenal.');
+          } catch (err) {
+            startFallback((err && err.message) || 'Gagal memanggil server.');
+          }
+        });
+      };
+
+      /* 2. KONSTANTA, AKSEN & IKON LOKAL */
+      var DEFAULT_APP = { theme: 'dark', cardOpacity: 35, panelOpacity: 15, glassBlur: 10 };
+      var PRESETS = {
+        ultra: { cardOpacity: 20, panelOpacity: 5, glassBlur: 6 },
+        balanced: { cardOpacity: 35, panelOpacity: 15, glassBlur: 10 },
+        solid: { cardOpacity: 75, panelOpacity: 45, glassBlur: 14 },
+      };
+
+      var ACCENTS = {
+        blue: { label: 'Biru', grad: 'from-blue-500 to-indigo-600', shadow: 'shadow-blue-500/30', dot: 'bg-blue-500' },
+        teal: { label: 'Teal', grad: 'from-teal-500 to-emerald-600', shadow: 'shadow-teal-500/30', dot: 'bg-teal-500' },
+        rose: { label: 'Merah', grad: 'from-rose-500 to-red-600', shadow: 'shadow-rose-500/30', dot: 'bg-rose-500' },
+        amber: { label: 'Kuning', grad: 'from-amber-500 to-orange-500', shadow: 'shadow-amber-500/30', dot: 'bg-amber-500' },
+        emerald: { label: 'Hijau', grad: 'from-emerald-500 to-green-600', shadow: 'shadow-emerald-500/30', dot: 'bg-emerald-500' },
+        indigo: { label: 'Indigo', grad: 'from-indigo-500 to-violet-600', shadow: 'shadow-indigo-500/30', dot: 'bg-indigo-500' },
+        purple: { label: 'Ungu', grad: 'from-purple-500 to-fuchsia-600', shadow: 'shadow-purple-500/30', dot: 'bg-purple-500' },
+        slate: { label: 'Abu-abu', grad: 'from-slate-600 to-slate-800', shadow: 'shadow-slate-500/30', dot: 'bg-slate-600' },
+      };
+
+      var ICON_PATHS = {
+        calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 15l2 2 4-4"/>',
+        clipboard: '<path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/>',
+        'heart-pulse': '<path d="M19.5 12.572l-7.5 7.428-7.5-7.428A5 5 0 1112 6.006a5 5 0 117.5 6.572"/><path d="M7 12h2l1.5-3 2 6 1.5-3h3"/>',
+        folder: '<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>',
+        pill: '<path d="M10.5 20.5l10-10a4.95 4.95 0 10-7-7l-10 10a4.95 4.95 0 107 7z"/><path d="M8.5 8.5l7 7"/>',
+        stethoscope: '<path d="M4.8 2.3A.3.3 0 105 2H4a2 2 0 00-2 2v5a6 6 0 006 6v0a6 6 0 006-6V4a2 2 0 00-2-2h-1"/><path d="M8 15v1a6 6 0 006 6v0a6 6 0 006-6v-4"/><circle cx="20" cy="10" r="2"/>',
+        syringe: '<path d="M18 2l4 4M17 7l3-3M19 9L8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5M9 11l4 4M5 19l-3 3M14 4l6 6"/>',
+        ambulance: '<path d="M10 10H6M8 8v4M14 18V6a2 2 0 00-2-2H4a2 2 0 00-2 2v11a1 1 0 001 1h2M19 18h2a1 1 0 001-1v-3.28a1 1 0 00-.684-.948l-1.923-.641a1 1 0 01-.578-.502l-1.539-3.076A1 1 0 0016.382 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+        'file-text': '<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+        table: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/>',
+        siren: '<path d="M7 18v-6a5 5 0 1110 0v6M5 21h14M12 2v2M4.93 4.93l1.41 1.41M19.07 4.93l-1.41 1.41M2 12h2M20 12h2"/>',
+        users: '<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>',
+        wrench: '<path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/>',
+        phone: '<path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/>',
+        message: '<path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/>',
+        globe: '<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/>',
+        book: '<path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2zM22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/>',
+        clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+        'check-circle': '<path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+        wallet: '<path d="M21 12V7H5a2 2 0 010-4h14v4M3 5v14a2 2 0 002 2h16v-5"/><path d="M18 12a2 2 0 000 4h4v-4z"/>',
+        video: '<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/>',
+        flask: '<path d="M9 3h6M10 3v5.4L4.2 18.2A2 2 0 005.9 21h12.2a2 2 0 001.7-2.8L14 8.4V3"/>',
+        scan: '<path d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2M21 17v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/>',
+        link: '<path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/>',
+      };
+
+      var svgWrap = function (key) {
+        var inner = ICON_PATHS[key] || ICON_PATHS.link;
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>';
+      };
+
+      var KEYWORD_RULES = [
+        { keys: ['jadwal', 'jaga', 'shift', 'dinas', 'kalender'], q: 'calendar', local: 'calendar' },
+        { keys: ['cuti', 'izin', 'libur'], q: 'calendar-off', local: 'calendar' },
+        { keys: ['laporan', 'rekap', 'serah terima', 'logbook', 'catatan', 'resume'], q: 'clipboard', local: 'clipboard' },
+        { keys: ['obat', 'farmasi', 'resep', 'apotek', 'alkes'], q: 'pill', local: 'pill' },
+        { keys: ['infus', 'titrasi', 'suntik', 'vaksin', 'injeksi'], q: 'syringe', local: 'syringe' },
+        { keys: ['pasien', 'triage', 'triase', 'vital', 'ekg', 'ecg', 'jantung', 'monitor'], q: 'heart', local: 'heart-pulse' },
+        { keys: ['dokter', 'perawat', 'medis', 'klinis', 'visite', 'igd', 'rs', 'rumah sakit'], q: 'hospital', local: 'stethoscope' },
+        { keys: ['darurat', 'code', 'emr', 'blue', 'emergency', 'siaga', 'alarm', 'peringatan'], q: 'emergency', local: 'siren' },
+        { keys: ['ambulans', 'ambulance', 'rujuk', 'rujukan'], q: 'ambulance', local: 'ambulance' },
+        { keys: ['formulir', 'form', 'dokumen', 'sop', 'berkas', 'surat', 'pdf'], q: 'document', local: 'file-text' },
+        { keys: ['drive', 'folder', 'arsip', 'penyimpanan', 'kumpulan', 'grup', 'koleksi'], q: 'folder', local: 'folder' },
+        { keys: ['excel', 'sheet', 'spreadsheet', 'tabel', 'data', 'statistik', 'grafik'], q: 'chart', local: 'table' },
+        { keys: ['inventaris', 'alat', 'perbaikan', 'teknis', 'kalibrasi', 'maintenance'], q: 'wrench', local: 'wrench' },
+        { keys: ['absen', 'presensi', 'kehadiran', 'pegawai', 'staf', 'tim', 'karyawan'], q: 'users', local: 'users' },
+        { keys: ['lab', 'laboratorium', 'darah', 'sampel', 'mikroskop'], q: 'microscope', local: 'flask' },
+        { keys: ['rontgen', 'radiologi', 'ct scan', 'usg', 'xray', 'scan'], q: 'x-ray', local: 'scan' },
+        { keys: ['bed', 'ranap', 'rawat inap', 'icu', 'ruang', 'kamar'], q: 'bed', local: 'heart-pulse' },
+        { keys: ['kas', 'uang', 'biaya', 'keuangan', 'tarif', 'bpjs', 'klaim'], q: 'wallet', local: 'wallet' },
+        { keys: ['kontak', 'telepon', 'telp', 'call', 'ext', 'hotline'], q: 'phone', local: 'phone' },
+        { keys: ['wa', 'whatsapp'], q: 'whatsapp', local: 'message' },
+        { keys: ['telegram', 'chat', 'pesan', 'diskusi'], q: 'chat', local: 'message' },
+        { keys: ['google', 'gmail', 'mail', 'email'], q: 'google', local: 'globe' },
+        { keys: ['video', 'youtube', 'zoom', 'meeting', 'edukasi', 'pelatihan'], q: 'video', local: 'video' },
+        { keys: ['panduan', 'buku', 'modul', 'pedoman', 'ppk', 'referensi'], q: 'book', local: 'book' },
+        { keys: ['jam', 'waktu', 'respon', 'timer', 'antrian'], q: 'clock', local: 'clock' },
+        { keys: ['cek', 'verifikasi', 'audit', 'mutu', 'indikator', 'akreditasi'], q: 'shield-check', local: 'check-circle' },
+        { keys: ['lokasi', 'peta', 'maps', 'alamat', 'navigasi'], q: 'map', local: 'globe' },
+        { keys: ['pengumuman', 'info', 'berita', 'notifikasi'], q: 'megaphone', local: 'siren' },
+        { keys: ['web', 'portal', 'situs', 'link', 'aplikasi', 'dashboard'], q: 'globe', local: 'globe' },
+      ];
+
+      var ICON_SOURCES = [
+        {
+          id: 'all',
+          label: '✨ Semua Unik',
+          prefixes: 'fluent-color,fluent-emoji-flat,streamline-plump-color,streamline-color,flat-color-icons,healthicons,line-md,solar,lucide,hugeicons,mingcute,ph,mdi',
+          defaultTerm: 'medical',
+        },
+        {
+          id: 'color',
+          label: '🎨 3D & Warna',
+          prefixes: 'fluent-emoji,fluent-emoji-flat,fluent-color,flat-color-icons,streamline-color,streamline-plump-color,streamline-kameleon-color,streamline-stickies-color,icon-park,noto,twemoji,openmoji',
+          defaultTerm: 'folder',
+        },
+        {
+          id: 'unique',
+          label: '⚡ Animasi & Unik',
+          prefixes: 'line-md,streamline-freehand-color,streamline-stickies-color,streamline-cyber-color,game-icons,pixelarticons,pepicons-pop,duo-icons,icon-park-twotone,meteocons',
+          defaultTerm: 'pulse',
+        },
+        {
+          id: 'medical',
+          label: '🏥 Medis & IGD',
+          prefixes: 'healthicons,medical-icon,covid,fluent-color,flat-color-icons,mdi,solar,tabler,ph,fa6-solid',
+          defaultTerm: 'hospital',
+        },
+        {
+          id: 'modern',
+          label: '💎 Modern',
+          prefixes: 'lucide,hugeicons,solar,ph,mingcute,tabler,ri,heroicons,mynaui,iconamoon,mage',
+          defaultTerm: 'dashboard',
+        },
+        {
+          id: 'brand',
+          label: '🚀 Logo App',
+          prefixes: 'logos,skill-icons,vscode-icons,devicon,simple-icons',
+          defaultTerm: 'google',
+        },
+        {
+          id: 'global',
+          label: '🌍 200+ Pack',
+          prefixes: '',
+          defaultTerm: 'hospital',
+        },
+        {
+          id: 'custom',
+          label: '😀 Emoji / URL',
+          prefixes: '',
+          defaultTerm: '',
+        },
+      ];
+
+      var COLOR_ICON_PREFIXES = {
+        'fluent-emoji': 1, 'fluent-emoji-flat': 1, 'fluent-color': 1, 'flat-color-icons': 1,
+        'streamline-color': 1, 'streamline-plump-color': 1, 'streamline-kameleon-color': 1,
+        'streamline-stickies-color': 1, 'streamline-freehand-color': 1, 'streamline-cyber-color': 1,
+        'icon-park': 1, 'noto': 1, 'twemoji': 1, 'openmoji': 1, 'fxemoji': 1, 'emojione': 1,
+        'logos': 1, 'skill-icons': 1, 'vscode-icons': 1, 'devicon': 1, 'meteocons': 1,
+      };
+
+      var ICON_QUICK_TAGS = [
+        { label: '🏥 Medis', q: 'medical' },
+        { label: '📁 Folder', q: 'folder' },
+        { label: '📅 Jadwal', q: 'calendar' },
+        { label: '📋 Laporan', q: 'clipboard' },
+        { label: '💊 Obat', q: 'medicine' },
+        { label: '🚑 Darurat', q: 'ambulance' },
+        { label: '📄 Dokumen', q: 'document' },
+        { label: '💬 Chat', q: 'message' },
+        { label: '📊 Grafik', q: 'chart' },
+      ];
+
+      var QUICK_EMOJIS = [
+        '🏥', '🚑', '🩺', '💊', '💉', '🩻', '🧪',
+        '❤️‍🩹', '🚨', '📋', '📁', '🗂️', '📅', '⏰',
+        '📞', '💬', '🌐', '📊', '📝', '🔒', '⚡',
+      ];
+
+      var FALLBACK_LINKS = [
+        { id: 'default-jadwal', type: 'link', title: 'Jadwal Harian IGD', subtitle: 'Cek jadwal jaga & pembagian shift harian', url: HTTPS + 'script.google.com/a/gmail.com/macros/s/AKfycbyh_FZiRJrrJzcdy8LkaZOQupgD9BczDm0d8OpHJhK264pyPRRRTRQuD8elgvIfGEgp/exec', accent: 'blue', icon: { type: 'local', value: 'calendar', fallback: 'calendar' } },
+        { id: 'default-laporan', type: 'link', title: 'Laporan Shift IGD', subtitle: 'Input & rekap laporan serah terima jaga', url: HTTPS + 'script.google.com/a/gmail.com/macros/s/AKfycbxevHe8z1tb72US7tcLIbPpf2ib6Ke53bC0HbnThcnqBzS8MMu0PSEhrqp3MfwMbWgH/exec', accent: 'teal', icon: { type: 'local', value: 'clipboard', fallback: 'clipboard' } },
+        { id: 'default-emr', type: 'link', title: 'Code EMR', subtitle: 'Akses cepat sistem & kode EMR IGD', url: HTTPS + 'script.google.com/a/gmail.com/macros/s/AKfycbxevHe8z1tb72US7tcLIbPpf2ib6Ke53bC0HbnThcnqBzS8MMu0PSEhrqp3MfwMbWgH/exec', accent: 'rose', icon: { type: 'local', value: 'heart-pulse', fallback: 'heart-pulse' } },
+        { id: 'default-formulir', type: 'link', title: 'Formulir IGD', subtitle: 'Kumpulan dokumen & formulir Google Drive', url: HTTPS + 'drive.google.com/drive/folders/1hs8iC7wVXYAfvNjEFH0TCeRBzoAG-Tfz', accent: 'amber', icon: { type: 'local', value: 'folder', fallback: 'folder' } },
+      ];
+
+      /* 3. STATE APLIKASI */
+      var links = [];
+      var folderStack = [];
+      var app = Object.assign({}, DEFAULT_APP);
+      var customBg = '';
+      var adminPin = storage.get(STORE.PIN_SESSION, true) || '';
+      var verifiedOldPin = '';
+      var pendingAction = null;
+      var pinSeq = 0;
+      var saveSeq = 0;
+      var editMode = false;
+      var syncing = false;
+      var searchQ = '';
+      var pickedType = 'link';
+      var pickedAccent = 'teal';
+      var pickedIcon = { type: 'local', value: 'link', fallback: 'link' };
+      var pickedIconSource = 'all';
+      var onlineIconLimit = 30;
+      var lastOnlineQuery = '';
+      var iconSearchSeq = 0;
+      var manualIconPicked = false;
+      var iconTimer = null;
+      var reorderTimer = null;
+      var reorderDirty = false;
+      var onConfirmOk = null;
+      var toastTimer = null;
+
+      /* 4. HELPER STRUKTUR TREE (FOLDER & LINK) */
+      var cloneData = function (data) { return JSON.parse(JSON.stringify(data)); };
+
+      var normalizeItemsTree = function (list, depth) {
+        var d = depth || 0;
+        if (!Array.isArray(list) || d > MAX_FOLDER_DEPTH) return [];
+        var out = [];
+        list.forEach(function (item, idx) {
+          if (!item || typeof item !== 'object') return;
+          var title = String(item.title || '').trim();
+          if (!title) return;
+          var isFolder = item.type === 'folder';
+          var ic = item.icon && typeof item.icon === 'object' ? item.icon : {};
+          var allowedTypes = ['local', 'iconify', 'favicon', 'url', 'emoji'];
+          var iconType = allowedTypes.indexOf(ic.type) !== -1 ? ic.type : 'local';
+          var icon = {
+            type: iconType,
+            value: String(ic.value || (isFolder ? 'folder' : 'link')),
+            fallback: String(ic.fallback || (isFolder ? 'folder' : 'link')),
+          };
+          if (isFolder) {
+            if (d >= MAX_FOLDER_DEPTH) return;
+            out.push({
+              id: String(item.id || ('folder-' + Date.now() + '-' + d + '-' + idx)),
+              type: 'folder',
+              title: title,
+              subtitle: String(item.subtitle || '').trim(),
+              accent: String(item.accent || 'amber'),
+              icon: icon,
+              items: normalizeItemsTree(Array.isArray(item.items) ? item.items : [], d + 1),
+            });
+          } else {
+            var url = normalizeUrl(item.url);
+            if (!url) return;
+            out.push({
+              id: String(item.id || ('link-' + Date.now() + '-' + d + '-' + idx)),
+              type: 'link',
+              title: title,
+              subtitle: String(item.subtitle || '').trim(),
+              url: url,
+              accent: String(item.accent || 'teal'),
+              icon: icon,
+            });
+          }
+        });
+        return out;
+      };
+
+      var getActiveContext = function () {
+        var list = links;
+        var trail = [];
+        var validStack = [];
+        for (var i = 0; i < folderStack.length; i++) {
+          var fid = folderStack[i];
+          var found = list.find(function (it) { return it.type === 'folder' && it.id === fid; });
+          if (!found) break;
+          if (!Array.isArray(found.items)) found.items = [];
+          trail.push(found);
+          validStack.push(fid);
+          list = found.items;
+        }
+        folderStack = validStack;
+        return {
+          folder: trail.length ? trail[trail.length - 1] : null,
+          trail: trail,
+          list: list,
+          depth: trail.length,
+        };
+      };
+
+      var findItemWithParent = function (list, id, parentId, pathTitles) {
+        var pid = parentId || '';
+        var path = pathTitles || [];
+        for (var i = 0; i < list.length; i++) {
+          var it = list[i];
+          if (it.id === id) {
+            return { item: it, parentList: list, parentId: pid, index: i, path: path };
+          }
+          if (it.type === 'folder' && Array.isArray(it.items)) {
+            var deeper = findItemWithParent(it.items, id, it.id, path.concat(it.title));
+            if (deeper) return deeper;
+          }
+        }
+        return null;
+      };
+
+      var findPathIdsToItem = function (list, id, acc) {
+        var current = acc || [];
+        for (var i = 0; i < list.length; i++) {
+          var it = list[i];
+          if (it.id === id) return current.concat(it.id);
+          if (it.type === 'folder' && Array.isArray(it.items)) {
+            var res = findPathIdsToItem(it.items, id, current.concat(it.id));
+            if (res) return res;
+          }
+        }
+        return null;
+      };
+
+      var getFolderStats = function (folder) {
+        var arr = (folder && Array.isArray(folder.items)) ? folder.items : [];
+        var linkCount = 0, subCount = 0;
+        arr.forEach(function (it) {
+          if (it.type === 'folder') {
+            subCount += 1;
+            var child = getFolderStats(it);
+            linkCount += child.links;
+          } else {
+            linkCount += 1;
+          }
+        });
+        return { direct: arr.length, links: linkCount, subfolders: subCount };
+      };
+
+      var formatFolderBadge = function (folder) {
+        var st = getFolderStats(folder);
+        if (st.direct === 0) return 'Kosong';
+        if (st.subfolders > 0) return st.direct + ' Item';
+        return st.links + ' Link';
+      };
+
+      var getSubtreeHeight = function (item) {
+        if (!item || item.type !== 'folder' || !Array.isArray(item.items) || !item.items.length) return 0;
+        var maxH = 0;
+        item.items.forEach(function (child) {
+          if (child.type === 'folder') {
+            maxH = Math.max(maxH, 1 + getSubtreeHeight(child));
+          }
+        });
+        return maxH;
+      };
+
+      var collectFolderOptions = function (list, depth, prefix, excludeId, maxAllowedDepth) {
+        var opts = [];
+        list.forEach(function (it) {
+          if (it.type !== 'folder') return;
+          if (excludeId && it.id === excludeId) return;
+          var label = (prefix ? prefix + ' › ' : '') + it.title;
+          if (depth <= maxAllowedDepth) {
+            opts.push({ id: it.id, label: label, depth: depth });
+          }
+          if (Array.isArray(it.items) && it.items.length) {
+            opts = opts.concat(collectFolderOptions(it.items, depth + 1, label, excludeId, maxAllowedDepth));
+          }
+        });
+        return opts;
+      };
+
+      var collectAllDirectLinks = function (list, prefix) {
+        var out = [];
+        list.forEach(function (it) {
+          if (it.type === 'folder') {
+            var nextPrefix = prefix ? (prefix + ' › ' + it.title) : it.title;
+            out = out.concat(collectAllDirectLinks(it.items || [], nextPrefix));
+          } else {
+            out.push({
+              label: (prefix ? '📁 ' + prefix + ' › ' : '') + it.title,
+              url: normalizeUrl(it.url),
+            });
+          }
+        });
+        return out;
+      };
+
+      var searchTree = function (list, q, pathTitles) {
+        var matches = [];
+        var path = pathTitles || [];
+        list.forEach(function (it) {
+          var hay = (it.title + ' ' + (it.subtitle || '') + ' ' + (it.url || '')).toLowerCase();
+          if (hay.indexOf(q) !== -1) {
+            matches.push({ item: it, path: path });
+          }
+          if (it.type === 'folder' && Array.isArray(it.items)) {
+            matches = matches.concat(searchTree(it.items, q, path.concat(it.title)));
+          }
+        });
+        return matches;
+      };
+
+      /* 5. UTILITAS UI, MODAL & TOAST */
+      var toggleModal = function (id, show) {
+        var el = $(id);
+        if (!el) return;
+        el.classList.toggle('hidden', !show);
+        el.classList.toggle('flex', show);
+      };
+
+      var setBtnBusy = function (id, busy, busyLabel, idleLabel) {
+        var btn = $(id);
+        if (!btn) return;
+        btn.disabled = busy;
+        btn.textContent = busy ? busyLabel : idleLabel;
+      };
+
+      var showToast = function (msg, isError) {
+        var toast = $('toast');
+        var box = $('toastBox');
+        var icon = $('toastIcon');
+        $('toastMessage').textContent = msg || 'Berhasil!';
+
+        if (isError) {
+          box.className = 'flex items-center gap-2 px-4 py-2.5 rounded-full bg-rose-950/95 border border-rose-400/60 text-rose-50 text-xs font-bold shadow-xl backdrop-blur-md whitespace-nowrap';
+          icon.setAttribute('class', 'w-4 h-4 text-rose-400 shrink-0');
+          icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 3.75h.008v.008H12v-.008zM21 12a9 9 0 11-18 0 9 9 0 0118 0z" />';
+        } else {
+          box.className = 'flex items-center gap-2 px-4 py-2.5 rounded-full bg-emerald-950/95 border border-emerald-400/60 text-emerald-50 text-xs font-bold shadow-xl backdrop-blur-md whitespace-nowrap';
+          icon.setAttribute('class', 'w-4 h-4 text-emerald-400 shrink-0');
+          icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />';
+        }
+
+        toast.classList.remove('opacity-0', 'translate-y-4');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.remove('opacity-100', 'translate-y-0');
+          toast.classList.add('opacity-0', 'translate-y-4');
+        }, 3000);
+      };
+
+      var copyText = function (text, okMsg) {
+        var msg = okMsg || 'Link berhasil disalin!';
+        var fallback = function () {
+          try {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.cssText = 'position:fixed;opacity:0';
+            document.body.appendChild(ta);
+            ta.select();
+            ta.setSelectionRange(0, 99999);
+            var ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast(ok ? msg : 'Gagal menyalin', !ok);
+          } catch (e) { showToast('Gagal menyalin', true); }
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { showToast(msg); }).catch(fallback);
+        } else {
+          fallback();
+        }
+      };
+
+      var askConfirm = function (title, msg, cb) {
+        $('confirmTitle').textContent = title;
+        $('confirmMessage').textContent = msg;
+        onConfirmOk = cb;
+        toggleModal('confirmModal', true);
+      };
+
+      /* 6. ADMIN PIN & AKSES */
+      var updateLockUI = function () {
+        var btn = $('adminLockBtn');
+        var icon = $('adminLockIcon');
+        var label = $('adminLockLabel');
+        if (adminPin) {
+          btn.classList.add('ring-1', 'ring-emerald-400/70');
+          btn.title = 'Mode Admin Aktif (Klik untuk mengunci)';
+          icon.innerHTML = '<svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5V6.75a4.5 4.5 0 119 0v3.75M3.75 21.75h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H3.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" /></svg>';
+          label.textContent = 'Admin';
+        } else {
+          btn.classList.remove('ring-1', 'ring-emerald-400/70');
+          btn.title = 'Klik untuk membuka kunci Admin';
+          icon.innerHTML = '<svg class="w-3.5 h-3.5 text-slate-500 dark:text-slate-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" /></svg>';
+          label.textContent = 'Kunci';
+        }
+      };
+
+      var verifyPin = function (pin) {
+        if (hasBackend()) return callServer('verifyAdminPin', pin);
+        var localPin = storage.get(STORE.PIN_LOCAL) || '1234';
+        var ok = String(pin || '').trim() === localPin;
+        return Promise.resolve({ ok: ok, message: ok ? 'Akses Admin dibuka' : 'PIN Admin salah. Silakan coba lagi.' });
+      };
+
+      var updatePin = function (oldP, newP) {
+        if (hasBackend()) return callServer('changeAdminPin', oldP, newP);
+        var localPin = storage.get(STORE.PIN_LOCAL) || '1234';
+        if (String(oldP || '').trim() !== localPin) return Promise.resolve({ ok: false, message: 'PIN Admin saat ini salah.' });
+        var next = String(newP || '').trim();
+        if (next.length < 4 || next.length > 16) return Promise.resolve({ ok: false, message: 'PIN baru harus 4 sampai 16 karakter.' });
+        if (next === localPin) return Promise.resolve({ ok: false, message: 'PIN baru tidak boleh sama dengan PIN saat ini.' });
+        storage.set(STORE.PIN_LOCAL, next);
+        return Promise.resolve({ ok: true, message: 'PIN Admin berhasil diperbarui!' });
+      };
+
+      var openPinModal = function () {
+        pinSeq += 1;
+        setBtnBusy('submitPinBtn', false, 'Memeriksa...', 'Buka Kunci');
+        $('inputAdminPin').value = '';
+        $('pinErrorMsg').classList.add('hidden');
+        toggleModal('pinModal', true);
+        setTimeout(function () { $('inputAdminPin').focus(); }, 70);
+      };
+
+      var closePinModal = function () {
+        pinSeq += 1;
+        toggleModal('pinModal', false);
+        setBtnBusy('submitPinBtn', false, 'Memeriksa...', 'Buka Kunci');
+        pendingAction = null;
+      };
+
+      var lockAdmin = function () {
+        pinSeq += 1;
+        adminPin = '';
+        storage.del(STORE.PIN_SESSION, true);
+        if (editMode) toggleEditMode(true);
+        setBtnBusy('submitPinBtn', false, 'Memeriksa...', 'Buka Kunci');
+        updateLockUI();
+        showToast('Mode Admin dikunci');
+      };
+
+      var requireAdmin = function (cb) {
+        if (adminPin) { cb(); return; }
+        pendingAction = cb;
+        openPinModal();
+      };
+
+      /* 7. CLOUD SYNC & PERSISTENCE (ANTI RACE-CONDITION) */
+      var setSyncUI = function (state) {
+        var ping = $('netStatusPing');
+        var dot = $('netStatusDot');
+        var text = $('netStatusText');
+        var icon = $('syncIcon');
+
+        if (!navigator.onLine) {
+          syncing = false;
+          ping.className = 'hidden';
+          dot.className = 'relative inline-flex rounded-full h-2 w-2 bg-amber-400';
+          text.className = 'text-[11px] font-bold tracking-wide text-amber-700 dark:text-amber-300 uppercase';
+          text.textContent = 'Offline';
+          icon.classList.remove('sync-spinning');
+        } else if (state === 'syncing') {
+          syncing = true;
+          ping.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75';
+          dot.className = 'relative inline-flex rounded-full h-2 w-2 bg-cyan-400';
+          text.className = 'text-[11px] font-bold tracking-wide text-cyan-700 dark:text-cyan-300 uppercase';
+          text.textContent = 'Sinkron...';
+          icon.classList.add('sync-spinning');
+        } else if (state === 'error') {
+          syncing = false;
+          ping.className = 'hidden';
+          dot.className = 'relative inline-flex rounded-full h-2 w-2 bg-rose-400';
+          text.className = 'text-[11px] font-bold tracking-wide text-rose-600 dark:text-rose-300 uppercase';
+          text.textContent = 'Gagal Sync';
+          icon.classList.remove('sync-spinning');
+        } else {
+          syncing = false;
+          ping.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75';
+          dot.className = 'relative inline-flex rounded-full h-2 w-2 bg-emerald-400';
+          text.className = 'text-[11px] font-bold tracking-wide text-emerald-700 dark:text-emerald-300 uppercase';
+          text.textContent = 'Cloud Sync';
+          icon.classList.remove('sync-spinning');
+        }
+        updateIconBadge();
+      };
+
+      var cancelPendingReorder = function () {
+        clearTimeout(reorderTimer);
+        reorderTimer = null;
+        reorderDirty = false;
+      };
+
+      var syncFromCloud = function (notify) {
+        if (!navigator.onLine) {
+          if (notify) showToast('Perangkat sedang offline', true);
+          return Promise.resolve();
+        }
+        cancelPendingReorder();
+        var mySaveSeq = ++saveSeq;
+        setSyncUI('syncing');
+        var spinWait = new Promise(function (r) { setTimeout(r, 450); });
+
+        if (!hasBackend()) {
+          return spinWait.then(function () {
+            renderLinks();
+            setSyncUI('online');
+            if (notify) showToast('Data portal terbaru berhasil disinkronkan!');
+          });
+        }
+
+        return Promise.all([callServer('getPortalData'), spinWait])
+          .then(function (arr) {
+            if (mySaveSeq !== saveSeq) return;
+            var res = arr[0];
+            if (res && res.ok) {
+              if (Array.isArray(res.links)) {
+                links = normalizeItemsTree(res.links, 0);
+                storage.set(STORE.LINKS, JSON.stringify(links));
+                renderLinks();
+              }
+              if (res.appearance && !storage.get(STORE.APP)) {
+                app = normalizeApp(res.appearance);
+                applyApp();
+              }
+              if (typeof res.customBg === 'string') {
+                customBg = res.customBg;
+                customBg ? setCustomBg(customBg) : resetVectorBg(false);
+              }
+              setSyncUI('online');
+              if (notify) showToast('Data portal terbaru berhasil disinkronkan!');
+            } else {
+              setSyncUI('error');
+              if (notify) showToast((res && res.message) || 'Gagal memuat data server', true);
+            }
+          })
+          .catch(function (err) {
+            if (mySaveSeq !== saveSeq) return;
+            setSyncUI('error');
+            if (notify) showToast((err && err.message) || 'Koneksi ke server gagal', true);
+          });
+      };
+
+      var saveLinksToCloud = function (okMsg) {
+        storage.set(STORE.LINKS, JSON.stringify(links));
+        var mySeq = ++saveSeq;
+
+        if (!hasBackend()) {
+          if (okMsg) showToast(okMsg);
+          return Promise.resolve(true);
+        }
+        setSyncUI('syncing');
+        return callServer('savePortalLinks', adminPin, JSON.stringify(links))
+          .then(function (res) {
+            // Abaikan respons lama jika admin sudah melakukan perubahan urutan/edit lebih baru
+            if (mySeq !== saveSeq) return true;
+            if (res && res.ok) {
+              if (Array.isArray(res.links)) {
+                links = normalizeItemsTree(res.links, 0);
+                storage.set(STORE.LINKS, JSON.stringify(links));
+              }
+              setSyncUI('online');
+              if (editMode && $('editModeStatusText')) {
+                $('editModeStatusText').textContent = 'Mode Kelola Aktif: Semua perubahan tersimpan di Cloud.';
+              }
+              if (okMsg) showToast(okMsg);
+              return true;
+            }
+            setSyncUI('error');
+            showToast((res && res.message) || 'Gagal menyimpan ke server', true);
+            if (res && /PIN/i.test(res.message || '')) lockAdmin();
+            return false;
+          })
+          .catch(function (err) {
+            if (mySeq !== saveSeq) return false;
+            setSyncUI('error');
+            showToast((err && err.message) || 'Gagal terhubung ke server Cloud', true);
+            return false;
+          });
+      };
+
+      /* 8. TAMPILAN KACA & BACKGROUND */
+      var normalizeApp = function (src) {
+        var o = src && typeof src === 'object' ? src : {};
+        var clamp = function (v, min, max, fb) { var n = Number(v); return isNaN(n) ? fb : Math.min(max, Math.max(min, Math.round(n))); };
+        return {
+          theme: o.theme === 'light' ? 'light' : 'dark',
+          cardOpacity: clamp(o.cardOpacity, 10, 95, DEFAULT_APP.cardOpacity),
+          panelOpacity: clamp(o.panelOpacity, 0, 85, DEFAULT_APP.panelOpacity),
+          glassBlur: clamp(o.glassBlur, 0, 20, DEFAULT_APP.glassBlur),
+        };
+      };
+
+      var applyApp = function () {
+        var root = document.documentElement;
+        var dark = app.theme === 'dark';
+        var cAlpha = app.cardOpacity / 100;
+
+        root.classList.toggle('dark', dark);
+        root.style.setProperty('--card-opacity', cAlpha.toFixed(2));
+        root.style.setProperty('--card-opacity-hover', Math.min(0.95, cAlpha + (dark ? 0.14 : 0.16)).toFixed(2));
+        root.style.setProperty('--control-opacity-hover', Math.min(0.95, cAlpha + 0.12).toFixed(2));
+        root.style.setProperty('--panel-opacity', (app.panelOpacity / 100).toFixed(2));
+        root.style.setProperty('--glass-blur', app.glassBlur + 'px');
+        root.style.setProperty('--glass-panel-blur', (app.glassBlur * 0.75).toFixed(1) + 'px');
+
+        $('sunIcon').classList.toggle('hidden', !dark);
+        $('moonIcon').classList.toggle('hidden', dark);
+        $('themeLabel').textContent = dark ? 'Terang' : 'Gelap';
+
+        $('cardOpacitySlider').value = app.cardOpacity;
+        $('cardOpacityValue').textContent = app.cardOpacity + '%';
+        $('panelOpacitySlider').value = app.panelOpacity;
+        $('panelOpacityValue').textContent = app.panelOpacity + '%';
+        $('glassBlurSlider').value = app.glassBlur;
+        $('glassBlurValue').textContent = app.glassBlur + ' px';
+
+        document.querySelectorAll('.preset-btn').forEach(function (b) {
+          var p = PRESETS[b.dataset.preset];
+          var match = p && p.cardOpacity === app.cardOpacity && p.panelOpacity === app.panelOpacity && p.glassBlur === app.glassBlur;
+          b.classList.toggle('bg-cyan-500/30', match);
+          b.classList.toggle('border-cyan-400/60', match);
+          b.classList.toggle('text-cyan-200', match);
+        });
+      };
+
+      var setCustomBg = function (dataUrl) {
+        $('customBgImage').style.backgroundImage = 'url("' + String(dataUrl).replace(/"/g, '\\"') + '")';
+        $('customBgImage').classList.remove('hidden');
+        $('customBgScrim').classList.remove('hidden');
+        $('vectorBgContainer').classList.add('hidden');
+      };
+
+      var resetVectorBg = function (notify) {
+        customBg = '';
+        storage.del(STORE.BG);
+        $('customBgImage').classList.add('hidden');
+        $('customBgScrim').classList.add('hidden');
+        $('vectorBgContainer').classList.remove('hidden');
+        if (notify) showToast('Kembali ke Background Vektor IGD');
+      };
+
+      var compressBgFile = function (file) {
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          var img = new Image();
+          img.onload = function () {
+            var max = 960, w = img.width, h = img.height;
+            if (w > max || h > max) {
+              if (w > h) { h = Math.round((h * max) / w); w = max; }
+              else { w = Math.round((w * max) / h); h = max; }
+            }
+            var cvs = document.createElement('canvas');
+            cvs.width = w; cvs.height = h;
+            cvs.getContext('2d').drawImage(img, 0, 0, w, h);
+
+            var q = 0.72, out = cvs.toDataURL('image/jpeg', q);
+            while (out.length > 220000 && q > 0.35) { q -= 0.1; out = cvs.toDataURL('image/jpeg', q); }
+
+            customBg = out;
+            storage.set(STORE.BG, out);
+            setCustomBg(out);
+            showToast('Background diperbarui! Klik "Terapkan ke Semua" agar tampil di semua HP.');
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      };
+
+      /* 9. HELPER & RENDER KARTU TAUTAN / FOLDER */
+      var normalizeUrl = function (raw) {
+        var s = String(raw || '').trim();
+        if (!s || /^(javascript|data|vbscript):/i.test(s)) return '';
+        var full = /^(https?:|mailto:|tel:)/i.test(s) ? s : HTTPS + s;
+        return normalizeGasUrl(full);
+      };
+
+      var getHost = function (url) {
+        try { return new URL(normalizeUrl(url)).hostname.replace(/^www\./i, ''); } catch (e) { return ''; }
+      };
+
+      var esc = function (s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      };
+
+      var isColorIconPack = function (id) {
+        var prefix = String(id || '').trim().split(/[:/]/)[0];
+        return Boolean(COLOR_ICON_PREFIXES[prefix] || /(-color|-emoji|emoji|logos|vscode-icons|skill-icons|devicon)$/i.test(prefix));
+      };
+
+      var iconifyUrl = function (id, hex) {
+        var parts = String(id || '').trim().split(/[:/]/);
+        if (parts.length !== 2 || !parts[0] || !parts[1]) return '';
+        var base = HTTPS + 'api.iconify.design/' + encodeURIComponent(parts[0]) + '/' + encodeURIComponent(parts[1]) + '.svg';
+        if (isColorIconPack(id)) return base;
+        return base + '?color=' + (hex || '%23ffffff');
+      };
+
+      var renderIcon = function (ic, sz) {
+        var size = sz || 'w-6 h-6';
+        var o = ic || { type: 'local', value: 'link', fallback: 'link' };
+        var fb = ICON_PATHS[o.fallback] ? o.fallback : 'link';
+
+        if (o.type === 'emoji' && o.value) {
+          var emojiSize = size.indexOf('w-5') !== -1 ? 'text-xl' : 'text-2xl';
+          return '<span class="' + emojiSize + ' leading-none select-none drop-shadow-sm">' + esc(o.value) + '</span>';
+        }
+        if (o.type === 'iconify' && o.value) {
+          var u = iconifyUrl(o.value, '%23ffffff');
+          if (u) {
+            var isCol = isColorIconPack(o.value);
+            var imgSz = isCol ? (size.indexOf('w-5') !== -1 ? 'w-6 h-6' : 'w-7 h-7') : size;
+            return '<img src="' + u + '" alt="" class="' + imgSz + ' object-contain drop-shadow-sm" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'inline-flex\';" />' +
+              '<span style="display:none" class="' + size + ' items-center justify-center text-white">' + svgWrap(fb) + '</span>';
+          }
+        }
+        if ((o.type === 'favicon' || o.type === 'url') && o.value) {
+          var boxCls = o.type === 'favicon'
+            ? 'w-8 h-8 rounded-lg bg-white/95 p-1 flex items-center justify-center shadow-sm'
+            : 'w-8 h-8 rounded-lg bg-white/90 p-1 flex items-center justify-center shadow-sm';
+          return '<div class="' + boxCls + '">' +
+            '<img src="' + esc(o.value) + '" alt="" class="w-full h-full object-contain rounded" loading="lazy" onerror="this.parentElement.style.display=\'none\';this.parentElement.nextElementSibling.style.display=\'inline-flex\';" />' +
+            '</div><span style="display:none" class="' + size + ' items-center justify-center text-white">' + svgWrap(fb) + '</span>';
+        }
+        return '<span class="' + size + ' inline-flex items-center justify-center text-white">' + svgWrap(ICON_PATHS[o.value] ? o.value : fb) + '</span>';
+      };
+
+      var clearSearchInput = function () {
+        searchQ = '';
+        $('searchInput').value = '';
+        $('clearSearchBtn').classList.add('hidden');
+        $('clearSearchBtn').classList.remove('flex');
+      };
+
+      var openFolderById = function (id) {
+        var pathIds = findPathIdsToItem(links, id);
+        if (!pathIds) return;
+        folderStack = pathIds;
+        if (searchQ) clearSearchInput();
+        renderLinks();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      var navigateBackFolder = function () {
+        if (folderStack.length > 0) {
+          folderStack.pop();
+          if (searchQ) clearSearchInput();
+          renderLinks();
+        }
+      };
+
+      var renderFolderHeader = function (ctx) {
+        var inFolder = Boolean(ctx.folder);
+        $('portalHeroHeader').classList.toggle('hidden', inFolder);
+        $('folderViewHeader').classList.toggle('hidden', !inFolder);
+        $('addBtnLabel').textContent = ctx.depth >= MAX_FOLDER_DEPTH ? 'Tambah Link' : 'Tambah Link / Folder';
+        $('searchInput').placeholder = inFolder
+          ? ('Cari di dalam "' + ctx.folder.title + '"...')
+          : 'Cari tautan atau folder IGD...';
+
+        if (!inFolder) return;
+
+        var f = ctx.folder;
+        var ac = ACCENTS[f.accent] || ACCENTS.amber;
+        $('activeFolderIcon').className = 'w-12 h-12 rounded-2xl bg-gradient-to-br ' + ac.grad + ' ' + ac.shadow + ' shadow-lg flex items-center justify-center shrink-0 ring-1 ring-white/20';
+        $('activeFolderIcon').innerHTML = renderIcon(f.icon, 'w-6 h-6');
+        $('activeFolderTitle').textContent = f.title;
+        $('activeFolderSubtitle').textContent = f.subtitle || 'Ketuk tautan di bawah untuk membuka';
+        $('activeFolderCount').textContent = formatFolderBadge(f);
+
+        var crumbs = '<button type="button" data-crumb-depth="0" class="hover:underline text-teal-700 dark:text-cyan-300 font-bold cursor-pointer">Beranda</button>';
+        ctx.trail.forEach(function (node, idx) {
+          var isLast = idx === ctx.trail.length - 1;
+          crumbs += '<span class="opacity-50 mx-0.5">/</span>';
+          if (isLast) {
+            crumbs += '<span class="font-bold text-slate-900 dark:text-white truncate max-w-[110px]">' + esc(node.title) + '</span>';
+          } else {
+            crumbs += '<button type="button" data-crumb-depth="' + (idx + 1) + '" class="hover:underline text-teal-700 dark:text-cyan-300 cursor-pointer truncate max-w-[90px]">' + esc(node.title) + '</button>';
+          }
+        });
+        $('folderBreadcrumbs').innerHTML = crumbs;
+      };
+
+      var renderLinks = function (highlightId, skipAnim) {
+        var ctx = getActiveContext();
+        renderFolderHeader(ctx);
+
+        var box = $('linksContainer');
+        var empty = $('emptyState');
+        var q = searchQ.trim().toLowerCase();
+
+        var entries = q
+          ? searchTree(ctx.list, q, [])
+          : ctx.list.map(function (it) { return { item: it, path: [] }; });
+
+        if (!entries.length) {
+          box.innerHTML = '';
+          empty.classList.remove('hidden');
+          if (!q && ctx.folder) {
+            $('emptyStateTitle').textContent = 'Folder ini masih kosong';
+            $('emptyStateDesc').textContent = 'Tambahkan tautan ke dalam folder "' + ctx.folder.title + '" agar mudah diakses staf.';
+            $('emptyFolderAddBtn').classList.remove('hidden');
+          } else {
+            $('emptyStateTitle').textContent = 'Tautan tidak ditemukan';
+            $('emptyStateDesc').textContent = 'Coba kata kunci lain atau tambahkan tautan baru.';
+            $('emptyFolderAddBtn').classList.add('hidden');
+          }
+          return;
+        }
+        empty.classList.add('hidden');
+
+        var useAnim = !editMode && !skipAnim;
+
+        box.innerHTML = entries.map(function (entry, idx) {
+          var item = entry.item;
+          var isFolder = item.type === 'folder';
+          var ac = ACCENTS[item.accent] || (isFolder ? ACCENTS.amber : ACCENTS.teal);
+          var realIdx = !q ? ctx.list.findIndex(function (l) { return l.id === item.id; }) : -1;
+          var pathPill = entry.path.length
+            ? '<span class="inline-flex items-center gap-1 text-[10px] font-bold text-teal-700 dark:text-cyan-300 bg-cyan-500/15 border border-cyan-400/25 px-1.5 py-0.5 rounded-md mb-1 max-w-full truncate">📁 ' + esc(entry.path.join(' › ')) + '</span>'
+            : '';
+
+          var showEdgeBtns = ctx.list.length > 2;
+          var controls = !editMode ? '' :
+            '<div class="px-3.5 pb-3 pt-2 border-t border-white/15 flex items-center justify-between gap-1.5">' +
+              '<div class="flex items-center gap-1">' +
+                (realIdx !== -1
+                  ? '<span data-order-badge class="px-1.5 py-0.5 rounded-md bg-white/15 text-[10px] font-extrabold text-slate-700 dark:text-cyan-200 tabular-nums mr-0.5">#' + (realIdx + 1) + '</span>' +
+                    '<button type="button" data-action="move-up" data-index="' + realIdx + '"' + (realIdx === 0 ? ' disabled' : '') + ' class="w-8 h-8 inline-flex items-center justify-center rounded-lg bg-white/15 text-slate-800 dark:text-white disabled:opacity-30 active:scale-90 hover:bg-white/25 cursor-pointer" title="Naik 1 tingkat"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg></button>' +
+                    '<button type="button" data-action="move-down" data-index="' + realIdx + '"' + (realIdx === ctx.list.length - 1 ? ' disabled' : '') + ' class="w-8 h-8 inline-flex items-center justify-center rounded-lg bg-white/15 text-slate-800 dark:text-white disabled:opacity-30 active:scale-90 hover:bg-white/25 cursor-pointer" title="Turun 1 tingkat"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg></button>' +
+                    (showEdgeBtns
+                      ? '<button type="button" data-action="move-top" data-index="' + realIdx + '"' + (realIdx === 0 ? ' disabled' : '') + ' class="w-8 h-8 inline-flex items-center justify-center rounded-lg bg-white/10 text-slate-700 dark:text-cyan-200 disabled:opacity-30 active:scale-90 hover:bg-white/20 cursor-pointer" title="Pindah ke Paling Atas"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5h14M12 19V9m0 0l-4 4m4-4l4 4"/></svg></button>'
+                      : '')
+                  : '<span class="text-[10px] text-slate-400 font-semibold">Hasil cari</span>') +
+              '</div>' +
+              '<div class="flex items-center gap-1.5">' +
+                (isFolder ? '<button type="button" data-action="quick-add-in-folder" data-id="' + esc(item.id) + '" class="px-2.5 py-1.5 rounded-lg bg-cyan-500/25 border border-cyan-400/35 text-cyan-900 dark:text-cyan-200 text-[11px] font-bold hover:bg-cyan-500/40 cursor-pointer">+ Isi</button>' : '') +
+                '<button type="button" data-action="edit" data-id="' + esc(item.id) + '" class="px-2.5 py-1.5 rounded-lg bg-teal-500/25 border border-teal-400/35 text-teal-900 dark:text-cyan-200 text-[11px] font-bold hover:bg-teal-500/40 cursor-pointer">Edit</button>' +
+                '<button type="button" data-action="delete" data-id="' + esc(item.id) + '" class="px-2.5 py-1.5 rounded-lg bg-rose-500/25 border border-rose-400/35 text-rose-900 dark:text-rose-200 text-[11px] font-bold hover:bg-rose-500/40 cursor-pointer">Hapus</button>' +
+              '</div>' +
+            '</div>';
+
+          var cardAnimCls = useAnim ? 'stagger-card ' : '';
+          var cardAnimStyle = useAnim ? (' style="animation-delay:' + Math.min(idx * 35, 180) + 'ms"') : '';
+
+          if (isFolder) {
+            var st = getFolderStats(item);
+            var folderSub = item.subtitle || (st.direct === 0 ? 'Folder kosong • Tambah tautan di dalamnya' : 'Buka folder • ' + formatFolderBadge(item) + ' di dalamnya');
+            return '<div data-card-id="' + esc(item.id) + '" class="' + cardAnimCls + 'glass-card glass-folder-card group relative rounded-2xl' + (highlightId && item.id === highlightId ? ' card-new-highlight' : '') + '"' + cardAnimStyle + '>' +
+              '<div class="flex items-center gap-3 p-3.5">' +
+                '<button type="button" data-action="open-folder" data-id="' + esc(item.id) + '" class="flex items-center gap-3.5 flex-1 min-w-0 text-left focus:outline-none cursor-pointer">' +
+                  '<div class="relative w-12 h-12 rounded-2xl bg-gradient-to-br ' + ac.grad + ' ' + ac.shadow + ' shadow-lg flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 ring-1 ring-white/25">' +
+                    renderIcon(item.icon, 'w-6 h-6') +
+                    '<span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-slate-900/90 border border-white/30 text-amber-300 flex items-center justify-center shadow">' +
+                      '<svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"/></svg>' +
+                    '</span>' +
+                  '</div>' +
+                  '<div class="flex-1 min-w-0">' +
+                    pathPill +
+                    '<div class="flex items-center gap-1.5">' +
+                      '<h3 class="text-crisp text-[15px] font-bold text-slate-900 dark:text-white truncate group-hover:text-teal-700 dark:group-hover:text-cyan-300 transition-colors">' + esc(item.title) + '</h3>' +
+                    '</div>' +
+                    '<p class="text-crisp text-xs font-medium text-slate-700 dark:text-slate-200/85 truncate mt-0.5">' + esc(folderSub) + '</p>' +
+                  '</div>' +
+                  '<div class="flex items-center gap-1.5 shrink-0">' +
+                    '<span class="px-2 py-1 rounded-xl bg-white/20 dark:bg-white/10 border border-white/25 text-[10px] font-extrabold text-slate-800 dark:text-cyan-200 whitespace-nowrap">' + esc(formatFolderBadge(item)) + '</span>' +
+                    '<span class="text-slate-500 dark:text-slate-300/70 group-hover:text-teal-600 dark:group-hover:text-cyan-300 transition-all duration-200 group-hover:translate-x-0.5">' +
+                      '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>' +
+                    '</span>' +
+                  '</div>' +
+                '</button>' +
+              '</div>' + controls +
+            '</div>';
+          }
+
+          var sub = item.subtitle || getHost(item.url) || item.url;
+          return '<div data-card-id="' + esc(item.id) + '" class="' + cardAnimCls + 'glass-card group relative rounded-2xl' + (highlightId && item.id === highlightId ? ' card-new-highlight' : '') + '"' + cardAnimStyle + '>' +
+            '<div class="flex items-center gap-3 p-3.5">' +
+              '<a href="' + esc(item.url) + '" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3.5 flex-1 min-w-0 focus:outline-none">' +
+                '<div class="w-12 h-12 rounded-2xl bg-gradient-to-br ' + ac.grad + ' ' + ac.shadow + ' shadow-lg flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 ring-1 ring-white/20">' + renderIcon(item.icon, 'w-6 h-6') + '</div>' +
+                '<div class="flex-1 min-w-0">' +
+                  pathPill +
+                  '<h3 class="text-crisp text-[15px] font-bold text-slate-900 dark:text-white truncate group-hover:text-teal-700 dark:group-hover:text-cyan-300 transition-colors">' + esc(item.title) + '</h3>' +
+                  '<p class="text-crisp text-xs font-medium text-slate-700 dark:text-slate-200/85 truncate mt-0.5">' + esc(sub) + '</p>' +
+                '</div>' +
+                '<div class="text-slate-500 dark:text-slate-300/60 group-hover:text-teal-600 dark:group-hover:text-cyan-300 transition-all duration-200 group-hover:translate-x-0.5 shrink-0">' +
+                  '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>' +
+                '</div>' +
+              '</a>' +
+              '<button type="button" data-action="copy" data-id="' + esc(item.id) + '" title="Salin Link" class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:text-teal-700 hover:bg-white/25 dark:hover:text-cyan-300 dark:hover:bg-white/10 transition-colors active:scale-90 cursor-pointer shrink-0">' +
+                '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>' +
+              '</button>' +
+            '</div>' + controls +
+          '</div>';
+        }).join('');
+
+        if (highlightId) {
+          Array.prototype.forEach.call(box.children, function (card) {
+            if (card.dataset.cardId === highlightId) {
+              setTimeout(function () { try { card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {} }, 60);
+              setTimeout(function () { card.classList.remove('card-new-highlight'); }, 3000);
+            }
+          });
+        }
+      };
+
+      /* Pindah urutan kartu langsung di DOM (Zero-Rebuild + FLIP 60fps tanpa lag) */
+      var syncCardOrderControls = function (box, total) {
+        Array.prototype.forEach.call(box.children, function (card, i) {
+          var badge = card.querySelector('[data-order-badge]');
+          if (badge) badge.textContent = '#' + (i + 1);
+
+          var upBtn = card.querySelector('button[data-action="move-up"]');
+          if (upBtn) {
+            upBtn.dataset.index = String(i);
+            upBtn.disabled = (i === 0);
+          }
+
+          var downBtn = card.querySelector('button[data-action="move-down"]');
+          if (downBtn) {
+            downBtn.dataset.index = String(i);
+            downBtn.disabled = (i === total - 1);
+          }
+
+          var topBtn = card.querySelector('button[data-action="move-top"]');
+          if (topBtn) {
+            topBtn.dataset.index = String(i);
+            topBtn.disabled = (i === 0);
+          }
+        });
+      };
+
+      var animateCardFlip = function (cards, prevTops) {
+        if (!window.requestAnimationFrame) return;
+        cards.forEach(function (el, idx) {
+          var dy = prevTops[idx] - el.offsetTop;
+          if (!dy) return;
+          el.style.transition = 'none';
+          el.style.transform = 'translate3d(0,' + dy + 'px,0)';
+        });
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            cards.forEach(function (el) {
+              el.style.transition = 'transform 0.17s cubic-bezier(0.2, 0.85, 0.25, 1)';
+              el.style.transform = 'translate3d(0,0,0)';
+            });
+          });
+        });
+      };
+
+      var scheduleReorderSync = function () {
+        storage.set(STORE.LINKS, JSON.stringify(links));
+        reorderDirty = true;
+        if ($('editModeStatusText')) {
+          $('editModeStatusText').textContent = 'Urutan diubah (menyimpan otomatis ke Cloud...)';
+        }
+        clearTimeout(reorderTimer);
+        reorderTimer = setTimeout(function () {
+          reorderTimer = null;
+          reorderDirty = false;
+          saveLinksToCloud('Urutan menu disinkronkan!');
+        }, 1400);
+      };
+
+      var flushReorderIfDirty = function () {
+        if (!reorderDirty && !reorderTimer) return;
+        clearTimeout(reorderTimer);
+        reorderTimer = null;
+        reorderDirty = false;
+        saveLinksToCloud('Urutan menu disinkronkan!');
+      };
+
+      var moveLink = function (idx, dir) {
+        var ctx = getActiveContext();
+        var list = ctx.list;
+        var next = idx + dir;
+        if (next < 0 || next >= list.length) return;
+
+        var tmp = list[idx];
+        list[idx] = list[next];
+        list[next] = tmp;
+
+        var box = $('linksContainer');
+        var cardA = box.children[idx];
+        var cardB = box.children[next];
+
+        if (!searchQ && cardA && cardB) {
+          var prevTopA = cardA.offsetTop;
+          var prevTopB = cardB.offsetTop;
+
+          if (dir === -1) box.insertBefore(cardA, cardB);
+          else box.insertBefore(cardB, cardA);
+
+          syncCardOrderControls(box, list.length);
+          animateCardFlip([cardA, cardB], [prevTopA, prevTopB]);
+        } else {
+          renderLinks(null, true);
+        }
+
+        scheduleReorderSync();
+      };
+
+      var moveLinkToTop = function (idx) {
+        var ctx = getActiveContext();
+        var list = ctx.list;
+        if (idx <= 0 || idx >= list.length) return;
+
+        var movedItem = list.splice(idx, 1)[0];
+        list.unshift(movedItem);
+
+        var box = $('linksContainer');
+        var targetCard = box.children[idx];
+        if (!searchQ && targetCard && box.firstElementChild) {
+          var affected = Array.prototype.slice.call(box.children, 0, idx + 1);
+          var prevTops = affected.map(function (el) { return el.offsetTop; });
+          box.insertBefore(targetCard, box.firstElementChild);
+          syncCardOrderControls(box, list.length);
+          animateCardFlip(affected, prevTops);
+        } else {
+          renderLinks(null, true);
+        }
+
+        scheduleReorderSync();
+      };
+
+      var toggleEditMode = function (forceOff) {
+        var nextState = forceOff ? false : !editMode;
+        if (editMode && !nextState) {
+          flushReorderIfDirty();
+        }
+        editMode = nextState;
+        document.body.classList.toggle('is-edit-mode', editMode);
+
+        var btn = $('toggleEditModeBtn');
+        btn.setAttribute('aria-pressed', String(editMode));
+        btn.classList.toggle('ring-2', editMode);
+        btn.classList.toggle('ring-amber-400', editMode);
+        $('editModeLabel').textContent = editMode ? 'Selesai' : 'Kelola';
+        if ($('editModeStatusText')) {
+          $('editModeStatusText').textContent = 'Mode Kelola Aktif: Gunakan ▲▼ untuk geser urutan cepat.';
+        }
+        $('editModeBanner').classList.toggle('hidden', !editMode);
+        renderLinks(null, true);
+      };
+
+      /* 10. PENCARI IKON OTOMATIS & PRATINJAU KARTU */
+      var matchRule = function (text) {
+        var low = String(text || '').toLowerCase();
+        return KEYWORD_RULES.find(function (r) { return r.keys.some(function (k) { return low.indexOf(k) !== -1; }); }) || null;
+      };
+
+      var updateIconBadge = function () {
+        var badge = $('modalIconEngineStatus');
+        if (!badge) return;
+        if (navigator.onLine) {
+          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300';
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Online • Pencari Ikon Aktif';
+        } else {
+          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300';
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Offline • Ikon Lokal';
+        }
+      };
+
+      var updateGasUrlHint = function () {
+        var hint = $('gasUrlHint');
+        if (!hint) return;
+        var val = String($('inputUrl').value || '').trim();
+        var isGas = pickedType === 'link' && /script\.google\.com\//i.test(val);
+        hint.classList.toggle('hidden', !isGas);
+      };
+
+      var applyItemTypeUI = function (type) {
+        pickedType = type === 'folder' ? 'folder' : 'link';
+        var isFolder = pickedType === 'folder';
+
+        var activeCls = 'flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer bg-white dark:bg-slate-900 text-teal-600 dark:text-cyan-300 shadow-sm ring-1 ring-teal-500/40';
+        var idleCls = 'flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200';
+        $('typeBtnLink').className = isFolder ? idleCls : activeCls;
+        $('typeBtnFolder').className = isFolder ? activeCls : idleCls;
+
+        $('urlFieldWrap').classList.toggle('hidden', isFolder);
+        $('inputUrl').required = !isFolder;
+        if (isFolder) $('faviconSuggestionWrap').classList.add('hidden');
+        updateGasUrlHint();
+
+        $('titleFieldLabel').innerHTML = (isFolder ? 'Nama Folder ' : 'Judul Link ') + '<span class="text-rose-500">*</span>';
+        $('inputTitle').placeholder = isFolder
+          ? 'Contoh: Formulir IGD, SOP Klinis, Jadwal Jaga...'
+          : 'Contoh: Jadwal Dokter, Stok Obat, Grup WA IGD...';
+        $('inputSubtitle').placeholder = isFolder
+          ? 'Keterangan singkat isi folder (opsional)'
+          : 'Keterangan singkat di bawah judul';
+        $('submitLinkBtn').textContent = isFolder ? 'Simpan Folder' : 'Simpan Link';
+
+        if (!manualIconPicked) {
+          if (isFolder) {
+            pickedIcon = { type: 'local', value: 'folder', fallback: 'folder' };
+            if (pickedAccent === 'teal') pickedAccent = 'amber';
+          } else {
+            pickedIcon = { type: 'local', value: 'link', fallback: 'link' };
+            if (pickedAccent === 'amber') pickedAccent = 'teal';
+          }
+          renderAccents();
+          renderLocalIcons($('manualIconSearch').value);
+        }
+        updatePreview();
+      };
+
+      var populateParentFolderSelect = function (selectedParentId, editingItem) {
+        var isEditingFolder = editingItem && editingItem.type === 'folder';
+        var subtreeH = isEditingFolder ? getSubtreeHeight(editingItem) : 0;
+        var maxParentDepth = (pickedType === 'folder')
+          ? (MAX_FOLDER_DEPTH - 1 - subtreeH)
+          : MAX_FOLDER_DEPTH;
+
+        var opts = [{ id: '', label: '🏠 Beranda (Dashboard Utama)', depth: 0 }];
+        if (maxParentDepth >= 1) {
+          var folders = collectFolderOptions(links, 1, '', editingItem ? editingItem.id : null, maxParentDepth);
+          folders.forEach(function (f) {
+            opts.push({ id: f.id, label: '📁 ' + f.label, depth: f.depth });
+          });
+        }
+
+        var sel = $('inputParentFolder');
+        sel.innerHTML = opts.map(function (o) {
+          return '<option value="' + esc(o.id) + '">' + esc(o.label) + '</option>';
+        }).join('');
+
+        var valid = opts.some(function (o) { return o.id === selectedParentId; });
+        sel.value = valid ? selectedParentId : '';
+      };
+
+      var updatePreview = function () {
+        var isFolder = pickedType === 'folder';
+        var title = $('inputTitle').value.trim() || (isFolder ? 'Nama Folder Baru' : 'Judul Tautan Baru');
+        var sub = $('inputSubtitle').value.trim() || (isFolder ? 'Buka folder • Kumpulan link di dalamnya' : (getHost($('inputUrl').value) || 'Deskripsi singkat tautan'));
+        var ac = ACCENTS[pickedAccent] || (isFolder ? ACCENTS.amber : ACCENTS.teal);
+
+        var badgeHtml = isFolder
+          ? '<span class="shrink-0 px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-[10px] font-bold text-amber-700 dark:text-amber-300">Folder</span>'
+          : '';
+
+        $('liveCardPreview').innerHTML =
+          '<div class="relative w-11 h-11 rounded-2xl bg-gradient-to-br ' + ac.grad + ' ' + ac.shadow + ' shadow-md flex items-center justify-center shrink-0">' +
+            renderIcon(pickedIcon, 'w-5 h-5') +
+            (isFolder ? '<span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-slate-900 border border-white/40 text-amber-300 flex items-center justify-center"><svg class="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"/></svg></span>' : '') +
+          '</div>' +
+          '<div class="flex-1 min-w-0">' +
+            '<div class="flex items-center gap-1.5"><div class="text-sm font-bold text-slate-900 dark:text-white truncate">' + esc(title) + '</div>' + badgeHtml + '</div>' +
+            '<div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">' + esc(sub) + '</div>' +
+          '</div>';
+      };
+
+      var renderAccents = function () {
+        $('accentPalette').innerHTML = Object.keys(ACCENTS).map(function (k) {
+          var c = ACCENTS[k];
+          return '<button type="button" data-pick-accent="' + k + '" title="' + c.label + '" class="w-7 h-7 rounded-full ' + c.dot + ' transition-transform cursor-pointer ' +
+            (k === pickedAccent ? 'ring-2 ring-offset-2 ring-slate-900 dark:ring-white dark:ring-offset-slate-900 scale-110' : 'opacity-80 hover:opacity-100') + '"></button>';
+        }).join('');
+      };
+
+      var renderLocalIcons = function (filter) {
+        var low = String(filter || '').trim().toLowerCase();
+        var rule = matchRule(low);
+        var all = Object.keys(ICON_PATHS);
+        var keys = low ? all.filter(function (k) { return k.indexOf(low) !== -1 || (rule && rule.local === k); }) : all;
+        if (!keys.length) keys = all;
+
+        $('localIconsGrid').innerHTML = keys.map(function (k) {
+          var sel = pickedIcon.type === 'local' && pickedIcon.value === k;
+          return '<button type="button" data-pick-icon-type="local" data-pick-icon-value="' + k + '" data-pick-icon-fallback="' + k + '" title="' + k + '" class="p-2 rounded-xl border flex items-center justify-center transition-all cursor-pointer ' +
+            (sel ? 'bg-teal-600 text-white border-teal-600 shadow-sm' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-teal-400') + '">' +
+            '<span class="w-4 h-4 inline-flex items-center justify-center">' + svgWrap(k) + '</span></button>';
+        }).join('');
+      };
+
+      var renderIconSourceTabs = function () {
+        $('iconSourceTabs').innerHTML = ICON_SOURCES.map(function (src) {
+          var active = pickedIconSource === src.id;
+          return '<button type="button" data-icon-source="' + src.id + '" class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all cursor-pointer ' +
+            (active
+              ? 'bg-teal-600 text-white border-teal-600 shadow-sm'
+              : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-teal-400') + '">' +
+            esc(src.label) + '</button>';
+        }).join('');
+
+        var isCustom = pickedIconSource === 'custom';
+        $('onlineIconSearchControls').classList.toggle('hidden', isCustom);
+        $('customIconPanel').classList.toggle('hidden', !isCustom);
+        if (isCustom) {
+          $('onlineIconsWrap').classList.add('hidden');
+          $('faviconSuggestionWrap').classList.add('hidden');
+        }
+      };
+
+      var renderIconQuickTags = function () {
+        $('iconQuickTags').innerHTML = ICON_QUICK_TAGS.map(function (t) {
+          return '<button type="button" data-icon-quick-tag="' + esc(t.q) + '" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 hover:bg-teal-50 dark:hover:bg-teal-500/15 border border-slate-200 dark:border-slate-700 text-[10px] font-bold text-slate-600 dark:text-slate-300 cursor-pointer">' + esc(t.label) + '</button>';
+        }).join('');
+      };
+
+      var renderQuickEmojiGrid = function () {
+        $('customEmojiGrid').innerHTML = QUICK_EMOJIS.map(function (em) {
+          var sel = pickedIcon.type === 'emoji' && pickedIcon.value === em;
+          return '<button type="button" data-pick-emoji="' + esc(em) + '" class="h-9 rounded-lg border text-lg flex items-center justify-center transition-all cursor-pointer ' +
+            (sel ? 'bg-teal-50 dark:bg-teal-500/20 border-teal-500 ring-2 ring-teal-500' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-teal-400') + '">' +
+            esc(em) + '</button>';
+        }).join('');
+      };
+
+      var selectIcon = function (type, val, fb, manual) {
+        if (manual) manualIconPicked = true;
+        pickedIcon = { type: type, value: val, fallback: fb || (pickedType === 'folder' ? 'folder' : 'link') };
+        updatePreview();
+        renderLocalIcons($('manualIconSearch').value);
+        renderQuickEmojiGrid();
+        document.querySelectorAll('[data-icon-chip]').forEach(function (b) {
+          var match = b.dataset.pickIconType === type && b.dataset.pickIconValue === val;
+          b.classList.toggle('ring-2', match);
+          b.classList.toggle('ring-teal-500', match);
+          b.classList.toggle('border-teal-500', match);
+        });
+      };
+
+      var searchOnlineIcons = function (rawQ, isManual, customLimit) {
+        if (pickedIconSource === 'custom') return;
+
+        var titleVal = $('inputTitle').value.trim();
+        var urlVal = pickedType === 'folder' ? '' : $('inputUrl').value.trim();
+        var sourceObj = ICON_SOURCES.find(function (s) { return s.id === pickedIconSource; }) || ICON_SOURCES[0];
+        var effectiveRaw = String(rawQ || $('manualIconSearch').value || titleVal).trim();
+        var rule = matchRule(effectiveRaw || (titleVal + ' ' + urlVal));
+        var fb = rule ? rule.local : (pickedType === 'folder' ? 'folder' : 'link');
+        var host = getHost(urlVal);
+
+        if (pickedType === 'link' && navigator.onLine && host && host.indexOf('.') !== -1) {
+          var fav = HTTPS + 'www.google.com/s2/favicons?domain=' + encodeURIComponent(host) + '&sz=128';
+          var sel = pickedIcon.type === 'favicon' && pickedIcon.value === fav;
+          $('faviconSuggestionWrap').classList.remove('hidden');
+          $('faviconSuggestionContainer').innerHTML =
+            '<button type="button" data-icon-chip data-pick-icon-type="favicon" data-pick-icon-value="' + esc(fav) + '" data-pick-icon-fallback="' + fb + '" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-teal-400 cursor-pointer ' + (sel ? 'ring-2 ring-teal-500 border-teal-500' : '') + '">' +
+            '<img src="' + esc(fav) + '" alt="" class="w-4 h-4 rounded object-contain" onerror="this.style.display=\'none\'" /><span>Logo ' + esc(host) + '</span></button>';
+        } else {
+          $('faviconSuggestionWrap').classList.add('hidden');
+        }
+
+        var onlineWrap = $('onlineIconsWrap');
+        var spinner = $('iconSearchSpinner');
+        if (!navigator.onLine) {
+          onlineWrap.classList.add('hidden');
+          if (!manualIconPicked && rule) selectIcon('local', rule.local, rule.local, false);
+          return;
+        }
+
+        var term = rule ? rule.q : effectiveRaw;
+        if (term.length < 2) {
+          if (isManual && sourceObj.defaultTerm) term = sourceObj.defaultTerm;
+          else { onlineWrap.classList.add('hidden'); return; }
+        }
+
+        var limit = customLimit || 30;
+        onlineIconLimit = limit;
+        lastOnlineQuery = term;
+        var seq = ++iconSearchSeq;
+
+        spinner.classList.remove('hidden');
+        spinner.classList.add('flex');
+
+        var fetchIcons = function (prefixesStr) {
+          var qUrl = HTTPS + 'api.iconify.design/search?query=' + encodeURIComponent(term) + '&limit=' + limit;
+          if (prefixesStr) qUrl += '&prefixes=' + encodeURIComponent(prefixesStr);
+          return fetch(qUrl).then(function (r) { if (!r.ok) throw new Error(); return r.json(); });
+        };
+
+        fetchIcons(sourceObj.prefixes)
+          .then(function (data) {
+            var list = Array.isArray(data.icons) ? data.icons : [];
+            if (!list.length && sourceObj.prefixes) {
+              return fetchIcons('').then(function (fallbackData) {
+                return { icons: Array.isArray(fallbackData.icons) ? fallbackData.icons : [], usedGlobalFallback: true };
+              });
+            }
+            return { icons: list, usedGlobalFallback: false };
+          })
+          .then(function (result) {
+            if (seq !== iconSearchSeq) return;
+            spinner.classList.add('hidden'); spinner.classList.remove('flex');
+            var list = result.icons;
+            if (!list.length) {
+              onlineWrap.classList.add('hidden');
+              if (!manualIconPicked && rule) selectIcon('local', rule.local, rule.local, false);
+              return;
+            }
+            if (!manualIconPicked && !isManual) {
+              pickedIcon = { type: 'iconify', value: list[0], fallback: fb };
+              updatePreview();
+            }
+            var hex = document.documentElement.classList.contains('dark') ? '%23e2e8f0' : '%230f172a';
+            $('onlineIconsHeading').textContent = result.usedGlobalFallback
+              ? 'Hasil Global (200+ Pack)'
+              : ('Hasil: ' + sourceObj.label.replace(/^[^\s]+\s/, ''));
+            $('onlineIconsCount').textContent = list.length + ' ikon';
+
+            $('onlineIconsGrid').innerHTML = list.map(function (id) {
+              var u = iconifyUrl(id, hex);
+              var sel = pickedIcon.type === 'iconify' && pickedIcon.value === id;
+              var packName = String(id).split(':')[0] || '';
+              var isAnim = packName === 'line-md' || packName === 'meteocons';
+              return u
+                ? '<button type="button" data-icon-chip data-pick-icon-type="iconify" data-pick-icon-value="' + esc(id) + '" data-pick-icon-fallback="' + fb + '" title="' + esc(id) + '" class="relative p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-teal-400 flex flex-col items-center justify-center gap-1 cursor-pointer ' + (sel ? 'ring-2 ring-teal-500 border-teal-500' : '') + '">' +
+                    (isAnim ? '<span title="Ikon Animasi" class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-cyan-400"></span>' : '') +
+                    '<img src="' + u + '" alt="" class="w-6 h-6 object-contain" loading="lazy" onerror="this.parentElement.style.display=\'none\';" />' +
+                    '<span class="text-[8px] font-semibold text-slate-400 truncate max-w-full leading-none">' + esc(packName.replace('streamline-', 'sl-').replace('fluent-emoji-flat', 'emoji').replace('flat-color-icons', 'flat')) + '</span>' +
+                  '</button>'
+                : '';
+            }).join('');
+
+            $('loadMoreIconsBtn').classList.toggle('hidden', list.length < limit || limit >= 90);
+            onlineWrap.classList.remove('hidden');
+          })
+          .catch(function () {
+            if (seq !== iconSearchSeq) return;
+            spinner.classList.add('hidden'); spinner.classList.remove('flex');
+            onlineWrap.classList.add('hidden');
+            if (!manualIconPicked && rule) selectIcon('local', rule.local, rule.local, false);
+          });
+      };
+
+      var openLinkForm = function (item, defaultType, defaultParentId) {
+        var ctx = getActiveContext();
+        var isEdit = Boolean(item);
+        var foundMeta = isEdit ? findItemWithParent(links, item.id) : null;
+        var initialParent = isEdit
+          ? (foundMeta ? foundMeta.parentId : '')
+          : (typeof defaultParentId === 'string' ? defaultParentId : (ctx.folder ? ctx.folder.id : ''));
+
+        var type = isEdit ? (item.type === 'folder' ? 'folder' : 'link') : (defaultType || 'link');
+        var canCreateSubfolder = ctx.depth < MAX_FOLDER_DEPTH;
+
+        $('linkModalTitle').textContent = isEdit
+          ? (type === 'folder' ? 'Edit Folder' : 'Edit Tautan')
+          : 'Tambah Link / Folder';
+        $('linkModalSubtitle').textContent = isEdit
+          ? 'Perbarui detail atau pindahkan lokasi penyimpanan'
+          : (ctx.folder ? ('Menambahkan ke dalam folder: ' + ctx.folder.title) : 'Pilih Link langsung atau Folder berisi kumpulan link');
+
+        $('itemTypeToggleWrap').classList.toggle('hidden', isEdit);
+        $('typeBtnFolder').disabled = !canCreateSubfolder && !isEdit;
+        $('typeBtnFolder').classList.toggle('opacity-40', !canCreateSubfolder && !isEdit);
+        $('typeBtnFolder').title = canCreateSubfolder ? '' : 'Maksimal 3 tingkat folder';
+
+        $('editLinkId').value = isEdit ? item.id : '';
+        $('inputTitle').value = isEdit ? item.title : '';
+        $('inputUrl').value = (isEdit && item.url) ? item.url : '';
+        $('inputSubtitle').value = isEdit ? (item.subtitle || '') : '';
+        $('manualIconSearch').value = '';
+        $('inputCustomEmoji').value = (isEdit && item.icon && item.icon.type === 'emoji') ? item.icon.value : '';
+        $('inputCustomIconUrl').value = (isEdit && item.icon && item.icon.type === 'url') ? item.icon.value : '';
+        $('onlineIconsWrap').classList.add('hidden');
+        $('faviconSuggestionWrap').classList.add('hidden');
+
+        pickedAccent = (isEdit && item.accent) || (type === 'folder' ? 'amber' : 'teal');
+        pickedIcon = (isEdit && item.icon)
+          ? Object.assign({}, item.icon)
+          : { type: 'local', value: type === 'folder' ? 'folder' : 'link', fallback: type === 'folder' ? 'folder' : 'link' };
+        pickedIconSource = (isEdit && item.icon && (item.icon.type === 'emoji' || item.icon.type === 'url')) ? 'custom' : 'all';
+        onlineIconLimit = 30;
+        manualIconPicked = isEdit;
+
+        applyItemTypeUI(type);
+        populateParentFolderSelect(initialParent, isEdit ? item : null);
+        setBtnBusy('submitLinkBtn', false, 'Menyimpan...', type === 'folder' ? 'Simpan Folder' : 'Simpan Link');
+
+        updateIconBadge();
+        renderIconSourceTabs();
+        renderIconQuickTags();
+        renderQuickEmojiGrid();
+        renderAccents();
+        renderLocalIcons('');
+        updatePreview();
+        if (pickedIconSource !== 'custom') {
+          searchOnlineIcons(isEdit ? item.title : (type === 'folder' ? 'folder' : 'medical'), true, 30);
+        }
+
+        toggleModal('linkModal', true);
+        if (!isEdit) setTimeout(function () { $('inputTitle').focus(); }, 80);
+      };
+
+      var closeLinkModal = function () {
+        toggleModal('linkModal', false);
+        setBtnBusy('submitLinkBtn', false, 'Menyimpan...', pickedType === 'folder' ? 'Simpan Folder' : 'Simpan Link');
+      };
+
+      /* 11. INISIALISASI EVENT & APLIKASI */
+      var updateClock = function () {
+        try {
+          var now = new Date();
+          $('liveDate').textContent = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(now);
+          $('liveClock').textContent = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(now).replace(/\./g, ':') + ' WIB';
+        } catch (e) {}
+      };
+
+      var boot = function () {
+        if (window.__PORTAL_IGD_BOOTED__) return;
+        window.__PORTAL_IGD_BOOTED__ = true;
+
+        // Hydrate data awal & normalkan URL GAS agar aman di HP multi-akun
+        if (INIT_DATA && Array.isArray(INIT_DATA.links)) {
+          links = normalizeItemsTree(INIT_DATA.links, 0);
+          storage.set(STORE.LINKS, JSON.stringify(links));
+        } else {
+          try {
+            var cached = JSON.parse(storage.get(STORE.LINKS) || 'null');
+            links = Array.isArray(cached) ? normalizeItemsTree(cached, 0) : cloneData(FALLBACK_LINKS);
+          } catch (e) { links = cloneData(FALLBACK_LINKS); }
+        }
+
+        try {
+          var localApp = JSON.parse(storage.get(STORE.APP) || 'null');
+          app = normalizeApp(localApp || (INIT_DATA && INIT_DATA.appearance));
+        } catch (e) { app = normalizeApp(INIT_DATA && INIT_DATA.appearance); }
+
+        customBg = (INIT_DATA && typeof INIT_DATA.customBg === 'string' && INIT_DATA.customBg) || storage.get(STORE.BG) || '';
+        customBg ? setCustomBg(customBg) : resetVectorBg(false);
+
+        applyApp();
+        renderLinks();
+        updateLockUI();
+        updateClock();
+        setInterval(updateClock, 1000);
+        setSyncUI('online');
+
+        window.addEventListener('online', function () { setSyncUI('online'); });
+        window.addEventListener('offline', function () { setSyncUI('offline'); });
+
+        // Navigasi Folder & Breadcrumb
+        $('folderBackBtn').addEventListener('click', navigateBackFolder);
+        $('folderBreadcrumbs').addEventListener('click', function (e) {
+          var b = e.target.closest('button[data-crumb-depth]');
+          if (!b) return;
+          var depth = Number(b.dataset.crumbDepth);
+          folderStack = folderStack.slice(0, depth);
+          if (searchQ) clearSearchInput();
+          renderLinks();
+        });
+        $('emptyFolderAddBtn').addEventListener('click', function () {
+          requireAdmin(function () { openLinkForm(null, 'link'); });
+        });
+
+        // Cloud Sync button
+        $('syncRefreshBtn').addEventListener('click', function () { if (!syncing) syncFromCloud(true); });
+
+        // Admin Lock & PIN Modal
+        $('adminLockBtn').addEventListener('click', function () { adminPin ? lockAdmin() : openPinModal(); });
+        $('cancelPinModalBtn').addEventListener('click', closePinModal);
+        $('pinModal').addEventListener('click', function (e) { if (e.target.id === 'pinModal') closePinModal(); });
+
+        $('pinForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var btn = $('submitPinBtn');
+          if (btn.disabled) return;
+          var pin = $('inputAdminPin').value.trim();
+          var errEl = $('pinErrorMsg');
+          if (!pin) { errEl.textContent = 'Masukkan PIN Admin terlebih dahulu.'; errEl.classList.remove('hidden'); return; }
+
+          var seq = ++pinSeq;
+          setBtnBusy('submitPinBtn', true, 'Memeriksa...', 'Buka Kunci');
+          errEl.classList.add('hidden');
+
+          verifyPin(pin).then(function (res) {
+            setBtnBusy('submitPinBtn', false, 'Memeriksa...', 'Buka Kunci');
+            if (seq !== pinSeq) return;
+            if (res && res.ok) {
+              adminPin = pin;
+              storage.set(STORE.PIN_SESSION, pin, true);
+              updateLockUI();
+              var next = pendingAction;
+              closePinModal();
+              showToast('Akses Admin dibuka!');
+              if (typeof next === 'function') next();
+            } else {
+              errEl.textContent = (res && res.message) || 'PIN Admin salah.';
+              errEl.classList.remove('hidden');
+              $('inputAdminPin').select();
+            }
+          }).catch(function (err) {
+            setBtnBusy('submitPinBtn', false, 'Memeriksa...', 'Buka Kunci');
+            if (seq !== pinSeq) return;
+            errEl.textContent = (err && err.message) || 'Gagal memverifikasi PIN ke server.';
+            errEl.classList.remove('hidden');
+          });
+        });
+
+        // Ubah PIN Admin (2 Langkah)
+        var closeChangePin = function () {
+          toggleModal('changePinModal', false);
+          verifiedOldPin = '';
+          setBtnBusy('verifyOldPinBtn', false, 'Memeriksa...', 'Verifikasi PIN');
+          setBtnBusy('submitChangePinBtn', false, 'Menyimpan...', 'Simpan PIN Baru');
+        };
+
+        $('openChangePinBtn').addEventListener('click', function () {
+          verifiedOldPin = '';
+          setBtnBusy('verifyOldPinBtn', false, 'Memeriksa...', 'Verifikasi PIN');
+          setBtnBusy('submitChangePinBtn', false, 'Menyimpan...', 'Simpan PIN Baru');
+          $('changePinStepSubtitle').textContent = 'Langkah 1 dari 2: Verifikasi PIN Admin saat ini.';
+          $('verifyOldPinForm').classList.remove('hidden');
+          $('saveNewPinForm').classList.add('hidden');
+          $('inputOldPin').value = '';
+          $('inputNewPin').value = '';
+          $('inputConfirmNewPin').value = '';
+          $('verifyOldPinErrorMsg').classList.add('hidden');
+          $('saveNewPinErrorMsg').classList.add('hidden');
+          toggleModal('changePinModal', true);
+          setTimeout(function () { $('inputOldPin').focus(); }, 70);
+        });
+
+        $('cancelChangePinBtn1').addEventListener('click', closeChangePin);
+        $('cancelChangePinBtn2').addEventListener('click', closeChangePin);
+        $('changePinModal').addEventListener('click', function (e) { if (e.target.id === 'changePinModal') closeChangePin(); });
+
+        $('verifyOldPinForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          if ($('verifyOldPinBtn').disabled) return;
+          var oldP = $('inputOldPin').value.trim();
+          var errEl = $('verifyOldPinErrorMsg');
+          errEl.classList.add('hidden');
+          setBtnBusy('verifyOldPinBtn', true, 'Memeriksa...', 'Verifikasi PIN');
+
+          verifyPin(oldP).then(function (res) {
+            setBtnBusy('verifyOldPinBtn', false, 'Memeriksa...', 'Verifikasi PIN');
+            if (res && res.ok) {
+              verifiedOldPin = oldP;
+              $('verifyOldPinForm').classList.add('hidden');
+              $('saveNewPinForm').classList.remove('hidden');
+              $('changePinStepSubtitle').textContent = 'Langkah 2 dari 2: Buat PIN Admin baru.';
+              setTimeout(function () { $('inputNewPin').focus(); }, 70);
+            } else {
+              errEl.textContent = (res && res.message) || 'PIN saat ini salah.';
+              errEl.classList.remove('hidden');
+              $('inputOldPin').select();
+            }
+          }).catch(function (err) {
+            setBtnBusy('verifyOldPinBtn', false, 'Memeriksa...', 'Verifikasi PIN');
+            errEl.textContent = (err && err.message) || 'Gagal memeriksa PIN ke server.';
+            errEl.classList.remove('hidden');
+          });
+        });
+
+        $('saveNewPinForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          if ($('submitChangePinBtn').disabled) return;
+          var newP = $('inputNewPin').value.trim();
+          var confP = $('inputConfirmNewPin').value.trim();
+          var errEl = $('saveNewPinErrorMsg');
+          errEl.classList.add('hidden');
+
+          if (newP.length < 4 || newP.length > 16) { errEl.textContent = 'PIN baru harus 4 sampai 16 karakter.'; errEl.classList.remove('hidden'); return; }
+          if (newP === verifiedOldPin) { errEl.textContent = 'PIN baru tidak boleh sama dengan PIN saat ini.'; errEl.classList.remove('hidden'); return; }
+          if (newP !== confP) { errEl.textContent = 'Konfirmasi PIN baru tidak cocok.'; errEl.classList.remove('hidden'); return; }
+
+          setBtnBusy('submitChangePinBtn', true, 'Menyimpan...', 'Simpan PIN Baru');
+          updatePin(verifiedOldPin, newP).then(function (res) {
+            setBtnBusy('submitChangePinBtn', false, 'Menyimpan...', 'Simpan PIN Baru');
+            if (res && res.ok) {
+              if (adminPin) { adminPin = newP; storage.set(STORE.PIN_SESSION, newP, true); updateLockUI(); }
+              closeChangePin();
+              showToast('PIN Admin berhasil diperbarui!');
+            } else {
+              errEl.textContent = (res && res.message) || 'Gagal mengubah PIN.';
+              errEl.classList.remove('hidden');
+            }
+          }).catch(function (err) {
+            setBtnBusy('submitChangePinBtn', false, 'Menyimpan...', 'Simpan PIN Baru');
+            errEl.textContent = (err && err.message) || 'Koneksi ke server gagal.';
+            errEl.classList.remove('hidden');
+          });
+        });
+
+        // Tambah & Kelola Link / Folder
+        $('openAddModalBtn').addEventListener('click', function () {
+          requireAdmin(function () { openLinkForm(null, 'link'); });
+        });
+        $('closeLinkModalBtn').addEventListener('click', closeLinkModal);
+        $('cancelLinkModalBtn').addEventListener('click', closeLinkModal);
+        $('linkModal').addEventListener('click', function (e) { if (e.target.id === 'linkModal') closeLinkModal(); });
+
+        $('typeBtnLink').addEventListener('click', function () {
+          var prevParent = $('inputParentFolder').value;
+          applyItemTypeUI('link');
+          populateParentFolderSelect(prevParent, null);
+        });
+        $('typeBtnFolder').addEventListener('click', function () {
+          if (this.disabled) return;
+          var prevParent = $('inputParentFolder').value;
+          applyItemTypeUI('folder');
+          populateParentFolderSelect(prevParent, null);
+        });
+
+        $('accentPalette').addEventListener('click', function (e) {
+          var b = e.target.closest('button[data-pick-accent]');
+          if (b) { pickedAccent = b.dataset.pickAccent; renderAccents(); updatePreview(); }
+        });
+
+        ['faviconSuggestionContainer', 'onlineIconsGrid', 'localIconsGrid'].forEach(function (gid) {
+          $(gid).addEventListener('click', function (e) {
+            var b = e.target.closest('button[data-pick-icon-type]');
+            if (b) selectIcon(b.dataset.pickIconType, b.dataset.pickIconValue, b.dataset.pickIconFallback, true);
+          });
+        });
+
+        // Sumber & Gaya Ikon Online + Emoji/URL Custom
+        $('iconSourceTabs').addEventListener('click', function (e) {
+          var b = e.target.closest('button[data-icon-source]');
+          if (!b) return;
+          pickedIconSource = b.dataset.iconSource;
+          onlineIconLimit = 30;
+          renderIconSourceTabs();
+          if (pickedIconSource !== 'custom') {
+            var qNow = $('manualIconSearch').value.trim() || $('inputTitle').value.trim();
+            searchOnlineIcons(qNow, true, 30);
+          }
+        });
+
+        $('iconQuickTags').addEventListener('click', function (e) {
+          var b = e.target.closest('button[data-icon-quick-tag]');
+          if (!b) return;
+          var q = b.dataset.iconQuickTag;
+          $('manualIconSearch').value = q;
+          renderLocalIcons(q);
+          searchOnlineIcons(q, true, 30);
+        });
+
+        $('loadMoreIconsBtn').addEventListener('click', function () {
+          var nextLimit = Math.min(90, onlineIconLimit + 30);
+          searchOnlineIcons(lastOnlineQuery || $('manualIconSearch').value || $('inputTitle').value, true, nextLimit);
+        });
+
+        $('customEmojiGrid').addEventListener('click', function (e) {
+          var b = e.target.closest('button[data-pick-emoji]');
+          if (!b) return;
+          var em = b.dataset.pickEmoji;
+          $('inputCustomEmoji').value = em;
+          selectIcon('emoji', em, pickedType === 'folder' ? 'folder' : 'link', true);
+        });
+
+        $('applyCustomEmojiBtn').addEventListener('click', function () {
+          var em = String($('inputCustomEmoji').value || '').trim();
+          if (!em) { showToast('Masukkan emoji terlebih dahulu', true); return; }
+          selectIcon('emoji', em, pickedType === 'folder' ? 'folder' : 'link', true);
+          showToast('Ikon emoji diterapkan!');
+        });
+
+        $('applyCustomUrlBtn').addEventListener('click', function () {
+          var raw = String($('inputCustomIconUrl').value || '').trim();
+          var clean = normalizeUrl(raw);
+          if (!clean) { showToast('Masukkan URL gambar ikon yang valid', true); return; }
+          selectIcon('url', clean, pickedType === 'folder' ? 'folder' : 'link', true);
+          showToast('URL gambar ikon diterapkan!');
+        });
+
+        $('inputTitle').addEventListener('input', function () {
+          updatePreview();
+          clearTimeout(iconTimer);
+          iconTimer = setTimeout(function () { searchOnlineIcons($('inputTitle').value, false); }, 350);
+        });
+        $('inputUrl').addEventListener('input', function () {
+          updatePreview();
+          updateGasUrlHint();
+          clearTimeout(iconTimer);
+          iconTimer = setTimeout(function () { searchOnlineIcons($('inputTitle').value, false); }, 350);
+        });
+        $('inputSubtitle').addEventListener('input', updatePreview);
+        $('manualIconSearch').addEventListener('input', function (e) {
+          renderLocalIcons(e.target.value);
+          clearTimeout(iconTimer);
+          iconTimer = setTimeout(function () { searchOnlineIcons(e.target.value, true); }, 320);
+        });
+
+        $('linkForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var btn = $('submitLinkBtn');
+          if (btn.disabled) return;
+
+          var title = $('inputTitle').value.trim();
+          var isFolder = pickedType === 'folder';
+          var url = isFolder ? '' : normalizeUrl($('inputUrl').value);
+          var sub = $('inputSubtitle').value.trim();
+          var targetParentId = $('inputParentFolder').value || '';
+
+          if (!title) { showToast(isFolder ? 'Nama folder wajib diisi' : 'Judul wajib diisi', true); return; }
+          if (!isFolder && !url) { showToast('URL tidak valid', true); return; }
+
+          var editId = $('editLinkId').value;
+          var snapshot = cloneData(links);
+          var isNewItem = false;
+          var savedItemId = editId;
+
+          if (editId) {
+            var foundMeta = findItemWithParent(links, editId);
+            if (!foundMeta) return;
+            var itemObj = foundMeta.item;
+            itemObj.title = title;
+            itemObj.subtitle = sub;
+            itemObj.accent = pickedAccent;
+            itemObj.icon = Object.assign({}, pickedIcon);
+            if (itemObj.type !== 'folder') {
+              itemObj.url = url;
+            }
+
+            if (foundMeta.parentId !== targetParentId) {
+              var destList = links;
+              if (targetParentId) {
+                var destMeta = findItemWithParent(links, targetParentId);
+                if (destMeta && destMeta.item.type === 'folder') {
+                  if (!Array.isArray(destMeta.item.items)) destMeta.item.items = [];
+                  destList = destMeta.item.items;
+                }
+              }
+              foundMeta.parentList.splice(foundMeta.index, 1);
+              destList.push(itemObj);
+            }
+          } else {
+            isNewItem = true;
+            savedItemId = (isFolder ? 'folder-' : 'link-') + Date.now();
+            var newItem = isFolder
+              ? {
+                  id: savedItemId,
+                  type: 'folder',
+                  title: title,
+                  subtitle: sub,
+                  accent: pickedAccent,
+                  icon: Object.assign({}, pickedIcon),
+                  items: [],
+                }
+              : {
+                  id: savedItemId,
+                  type: 'link',
+                  title: title,
+                  subtitle: sub,
+                  url: url,
+                  accent: pickedAccent,
+                  icon: Object.assign({}, pickedIcon),
+                };
+
+            var insertList = links;
+            if (targetParentId) {
+              var targetFolderMeta = findItemWithParent(links, targetParentId);
+              if (targetFolderMeta && targetFolderMeta.item.type === 'folder') {
+                if (!Array.isArray(targetFolderMeta.item.items)) targetFolderMeta.item.items = [];
+                insertList = targetFolderMeta.item.items;
+              }
+            }
+            insertList.push(newItem);
+          }
+
+          cancelPendingReorder();
+
+          if (targetParentId) {
+            var targetTrail = findPathIdsToItem(links, targetParentId);
+            if (targetTrail) folderStack = targetTrail;
+          } else if (isNewItem) {
+            folderStack = [];
+          }
+          if (searchQ) clearSearchInput();
+
+          setBtnBusy('submitLinkBtn', true, 'Menyimpan...', isFolder ? 'Simpan Folder' : 'Simpan Link');
+          closeLinkModal();
+          renderLinks(isNewItem ? savedItemId : null);
+
+          var okText = editId
+            ? (isFolder ? 'Folder diperbarui!' : 'Tautan diperbarui!')
+            : (isFolder ? 'Folder baru ditambahkan!' : 'Tautan baru ditambahkan!');
+
+          saveLinksToCloud(okText).then(function (ok) {
+            if (!ok) { links = snapshot; renderLinks(); }
+          });
+        });
+
+        $('toggleEditModeBtn').addEventListener('click', function () {
+          editMode ? toggleEditMode(true) : requireAdmin(function () { toggleEditMode(false); });
+        });
+        $('finishEditModeBtn').addEventListener('click', function () { toggleEditMode(true); });
+
+        $('linksContainer').addEventListener('click', function (e) {
+          var b = e.target.closest('button[data-action]');
+          if (!b) return;
+          var act = b.dataset.action;
+          var id = b.dataset.id;
+          var idx = Number(b.dataset.index);
+
+          if (act === 'open-folder') {
+            openFolderById(id);
+          } else if (act === 'copy') {
+            var foundCopy = findItemWithParent(links, id);
+            if (foundCopy && foundCopy.item.url) copyText(normalizeUrl(foundCopy.item.url), 'Link berhasil disalin!');
+          } else if (act === 'move-up') {
+            moveLink(idx, -1);
+          } else if (act === 'move-down') {
+            moveLink(idx, 1);
+          } else if (act === 'move-top') {
+            moveLinkToTop(idx);
+          } else if (act === 'quick-add-in-folder') {
+            requireAdmin(function () {
+              openFolderById(id);
+              openLinkForm(null, 'link', id);
+            });
+          } else if (act === 'edit') {
+            var foundEdit = findItemWithParent(links, id);
+            if (foundEdit) requireAdmin(function () { openLinkForm(foundEdit.item); });
+          } else if (act === 'delete') {
+            var foundDel = findItemWithParent(links, id);
+            if (!foundDel) return;
+            var target = foundDel.item;
+            var isFolderDel = target.type === 'folder';
+            var stDel = isFolderDel ? getFolderStats(target) : null;
+            var delTitle = isFolderDel ? 'Hapus Folder' : 'Hapus Tautan';
+            var delMsg = isFolderDel
+              ? ('Hapus folder "' + target.title + '"' + (stDel.direct > 0 ? (' beserta ' + stDel.direct + ' item di dalamnya') : '') + ' dari semua perangkat?')
+              : ('Hapus "' + target.title + '" dari semua perangkat?');
+
+            requireAdmin(function () {
+              askConfirm(delTitle, delMsg, function () {
+                cancelPendingReorder();
+                var snap = cloneData(links);
+                foundDel.parentList.splice(foundDel.index, 1);
+                renderLinks(null, true);
+                saveLinksToCloud(isFolderDel ? 'Folder dihapus!' : 'Tautan dihapus!').then(function (ok) {
+                  if (!ok) { links = snap; renderLinks(); }
+                });
+              });
+            });
+          }
+        });
+
+        // Pencarian
+        $('searchInput').addEventListener('input', function (e) {
+          searchQ = e.target.value;
+          var hasVal = Boolean(searchQ.trim());
+          $('clearSearchBtn').classList.toggle('hidden', !hasVal);
+          $('clearSearchBtn').classList.toggle('flex', hasVal);
+          renderLinks(null, true);
+        });
+        $('clearSearchBtn').addEventListener('click', function () {
+          clearSearchInput();
+          renderLinks(null, true);
+          $('searchInput').focus();
+        });
+
+        // Tema & Transparansi Kaca
+        $('themeToggleBtn').addEventListener('click', function () {
+          app.theme = app.theme === 'dark' ? 'light' : 'dark';
+          storage.set(STORE.APP, JSON.stringify(app));
+          applyApp();
+        });
+        $('cardOpacitySlider').addEventListener('input', function (e) { app.cardOpacity = Number(e.target.value); storage.set(STORE.APP, JSON.stringify(app)); applyApp(); });
+        $('panelOpacitySlider').addEventListener('input', function (e) { app.panelOpacity = Number(e.target.value); storage.set(STORE.APP, JSON.stringify(app)); applyApp(); });
+        $('glassBlurSlider').addEventListener('input', function (e) { app.glassBlur = Number(e.target.value); storage.set(STORE.APP, JSON.stringify(app)); applyApp(); });
+
+        document.querySelectorAll('.preset-btn').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var p = PRESETS[b.dataset.preset];
+            if (p) { Object.assign(app, p); storage.set(STORE.APP, JSON.stringify(app)); applyApp(); }
+          });
+        });
+        $('resetAppearanceBtn').addEventListener('click', function () {
+          app = Object.assign({}, DEFAULT_APP);
+          storage.set(STORE.APP, JSON.stringify(app));
+          applyApp();
+          showToast('Tampilan dikembalikan ke bawaan!');
+        });
+
+        // Background & Global Appearance
+        $('uploadBgBtn').addEventListener('click', function () { $('bgFileInput').click(); });
+        $('bgFileInput').addEventListener('change', function (e) {
+          var f = e.target.files && e.target.files[0];
+          if (f && f.type.indexOf('image/') === 0) compressBgFile(f);
+          e.target.value = '';
+        });
+        $('resetBgBtn').addEventListener('click', function () { resetVectorBg(true); });
+
+        $('saveGlobalAppearanceBtn').addEventListener('click', function () {
+          requireAdmin(function () {
+            if (!hasBackend()) { showToast('Tampilan disimpan di perangkat ini'); return; }
+            setBtnBusy('saveGlobalAppearanceBtn', true, 'Menerapkan ke Semua...', 'Terapkan Tampilan & Background ke Semua Perangkat');
+            setSyncUI('syncing');
+            callServer('saveGlobalAppearance', adminPin, JSON.stringify(app), customBg)
+              .then(function (res) {
+                setBtnBusy('saveGlobalAppearanceBtn', false, 'Menerapkan ke Semua...', 'Terapkan Tampilan & Background ke Semua Perangkat');
+                if (res && res.ok) { setSyncUI('online'); showToast('Tampilan & Background berhasil diterapkan ke semua HP!'); }
+                else { setSyncUI('error'); showToast((res && res.message) || 'Gagal menerapkan tampilan global', true); }
+              })
+              .catch(function (err) {
+                setBtnBusy('saveGlobalAppearanceBtn', false, 'Menerapkan ke Semua...', 'Terapkan Tampilan & Background ke Semua Perangkat');
+                setSyncUI('error');
+                showToast((err && err.message) || 'Koneksi ke server gagal', true);
+              });
+          });
+        });
+
+        // Bagikan & QR Code (Menggunakan PORTAL_URL yang sudah bebas bug /u/3/)
+        var renderQr = function (url) {
+          var box = $('qrContainer');
+          box.innerHTML = '';
+          if (typeof QRCode !== 'undefined') new QRCode(box, { text: url, width: 180, height: 180, colorDark: '#0f172a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+        };
+
+        $('sharePortalBtn').addEventListener('click', function () {
+          var shareUrl = normalizeGasUrl(PORTAL_URL);
+          if (navigator.share) navigator.share({ title: 'Portal Digital IGD', text: 'Akses cepat operasional, pelaporan & dokumen IGD:', url: shareUrl }).catch(function () {});
+          else copyText(shareUrl, 'Link Portal (anti multi-akun) disalin!');
+        });
+
+        $('openQrModalBtn').addEventListener('click', function () {
+          var sel = $('qrTargetSelect');
+          var safePortal = normalizeGasUrl(PORTAL_URL);
+          var allDirectLinks = collectAllDirectLinks(links, '');
+          sel.innerHTML = '<option value="' + esc(safePortal) + '">🌐 Halaman Utama Portal Digital IGD</option>' +
+            allDirectLinks.map(function (l) { return '<option value="' + esc(l.url) + '">' + esc(l.label) + '</option>'; }).join('');
+          renderQr(sel.value);
+          toggleModal('qrModal', true);
+        });
+        $('qrTargetSelect').addEventListener('change', function (e) { renderQr(e.target.value); });
+        $('copyQrUrlBtn').addEventListener('click', function () { copyText($('qrTargetSelect').value, 'Link QR berhasil disalin!'); });
+        $('downloadQrBtn').addEventListener('click', function () {
+          var c = $('qrContainer').querySelector('canvas');
+          var img = $('qrContainer').querySelector('img');
+          var src = c ? c.toDataURL('image/png') : (img ? img.src : '');
+          if (!src) return;
+          var a = document.createElement('a'); a.href = src; a.download = 'QR-Portal-IGD.png';
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          showToast('QR Code diunduh!');
+        });
+        $('closeQrModalBtn').addEventListener('click', function () { toggleModal('qrModal', false); });
+        $('qrModal').addEventListener('click', function (e) { if (e.target.id === 'qrModal') toggleModal('qrModal', false); });
+
+        // Settings Drawer, Backup, Restore & Reset
+        $('toggleSettingsBtn').addEventListener('click', function () {
+          var hidden = $('settingsDrawer').classList.toggle('hidden');
+          $('settingsChevron').classList.toggle('rotate-180', !hidden);
+        });
+
+        $('exportJsonBtn').addEventListener('click', function () {
+          var blob = new Blob([JSON.stringify({ app: 'Portal Digital IGD', version: 6.1, exportedAt: new Date().toISOString(), links: links }, null, 2)], { type: 'application/json' });
+          var u = URL.createObjectURL(blob);
+          var a = document.createElement('a'); a.href = u; a.download = 'backup-portal-igd-' + new Date().toISOString().slice(0, 10) + '.json';
+          document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(u);
+          showToast('File backup JSON berhasil diunduh!');
+        });
+
+        $('importJsonBtn').addEventListener('click', function () { requireAdmin(function () { $('importFileInput').click(); }); });
+        $('importFileInput').addEventListener('change', function (e) {
+          var f = e.target.files && e.target.files[0];
+          if (!f) return;
+          var r = new FileReader();
+          r.onload = function (ev) {
+            try {
+              var parsed = JSON.parse(ev.target.result);
+              var raw = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.links) ? parsed.links : null);
+              if (!raw) throw new Error();
+              var cleaned = normalizeItemsTree(raw, 0);
+              if (!cleaned.length) throw new Error();
+              cancelPendingReorder();
+              var snap = cloneData(links);
+              links = cleaned;
+              folderStack = [];
+              renderLinks();
+              saveLinksToCloud('Backup JSON dipulihkan ke semua perangkat!').then(function (ok) {
+                if (!ok) { links = snap; renderLinks(); }
+              });
+            } catch (err) { showToast('Format file JSON tidak valid', true); }
+          };
+          r.readAsText(f); e.target.value = '';
+        });
+
+        $('resetDefaultBtn').addEventListener('click', function () {
+          requireAdmin(function () {
+            askConfirm('Reset ke 4 Link Bawaan', 'Seluruh tautan & folder kustom akan diganti dengan 4 tautan standar IGD di semua perangkat.', function () {
+              cancelPendingReorder();
+              var snap = cloneData(links);
+              links = cloneData(FALLBACK_LINKS);
+              folderStack = [];
+              renderLinks();
+              saveLinksToCloud('Daftar tautan direset ke bawaan IGD!').then(function (ok) {
+                if (!ok) { links = snap; renderLinks(); }
+              });
+            });
+          });
+        });
+
+        // Confirm & Escape Key
+        $('confirmCancelBtn').addEventListener('click', function () { toggleModal('confirmModal', false); onConfirmOk = null; });
+        $('confirmOkBtn').addEventListener('click', function () { toggleModal('confirmModal', false); if (typeof onConfirmOk === 'function') onConfirmOk(); onConfirmOk = null; });
+        $('confirmModal').addEventListener('click', function (e) { if (e.target.id === 'confirmModal') { toggleModal('confirmModal', false); onConfirmOk = null; } });
+
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            closeLinkModal();
+            toggleModal('qrModal', false);
+            toggleModal('confirmModal', false);
+            closePinModal();
+            closeChangePin();
+          }
+        });
+      };
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+      else boot();
+    })();
+  </script>
+</body>
+</html>
