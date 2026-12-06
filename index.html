@@ -37,11 +37,6 @@
       --panel-rgb: 248, 250, 252;
       --glass-border-alpha: 0.45;
     }
-    /* Hilangkan delay 300ms saat tap cepat tombol di browser HP */
-    button, a, [role="button"], select, input {
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-    }
     .glass-main-panel {
       background-color: rgba(var(--panel-rgb), var(--panel-opacity));
       backdrop-filter: blur(var(--glass-panel-blur));
@@ -55,23 +50,12 @@
       -webkit-backdrop-filter: blur(var(--glass-blur));
       border: 1px solid rgba(255, 255, 255, var(--glass-border-alpha));
       box-shadow: 0 8px 24px -8px rgba(2, 6, 23, 0.35), inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
-      contain: layout style;
-      transition: background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
-    }
-    body:not(.is-edit-mode) .glass-card {
       transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
     }
-    body:not(.is-edit-mode) .glass-card:hover {
+    .glass-card:hover {
       background-color: rgba(var(--card-rgb), var(--card-opacity-hover));
       border-color: rgba(56, 189, 248, 0.48);
       box-shadow: 0 14px 30px -10px rgba(6, 182, 212, 0.25), inset 0 1px 0 0 rgba(255, 255, 255, 0.22);
-      transform: translateY(-2px);
-    }
-    /* Optimasi performa GPU saat Mode Kelola aktif agar pindah urutan 60fps tanpa lag */
-    body.is-edit-mode .glass-card {
-      backdrop-filter: blur(min(var(--glass-blur), 6px));
-      -webkit-backdrop-filter: blur(min(var(--glass-blur), 6px));
-      will-change: transform;
     }
     .glass-folder-card {
       position: relative;
@@ -91,13 +75,14 @@
       pointer-events: none;
       transition: transform 0.25s ease, opacity 0.25s ease;
     }
-    body:not(.is-edit-mode) .glass-folder-card:hover::after {
+    .glass-folder-card:hover::after {
       transform: translateY(1px);
       border-color: rgba(56, 189, 248, 0.35);
     }
     .card-new-highlight {
       border-color: rgba(52, 211, 153, 0.95) !important;
       box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.85), 0 12px 32px -4px rgba(16, 185, 129, 0.55) !important;
+      transform: translateY(-2px) scale(1.01);
     }
     .glass-control {
       background-color: rgba(var(--card-rgb), var(--card-opacity));
@@ -128,7 +113,7 @@
     .ecg-main-line { animation: ecgGlow 3.6s ease-in-out infinite; }
     .ecg-pulse-runner { stroke-dasharray: 120 1080; animation: ecgSweep 4.2s linear infinite; }
     .animate-pulse-ring { animation: pulseRing 2.6s cubic-bezier(0.215, 0.61, 0.355, 1) infinite; }
-    .stagger-card { animation: fadeSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .stagger-card { animation: fadeSlideUp 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
     .sync-spinning { animation: syncSpin 0.75s linear infinite; transform-origin: center; }
 
     input[type="range"].glass-slider {
@@ -149,7 +134,7 @@
 
 <body class="min-h-screen font-sans antialiased text-slate-900 dark:text-slate-100 relative overflow-x-hidden selection:bg-teal-400/30">
 
-  <!-- DATA BOOTSTRAP DARI SERVER -->
+  <!-- DATA BOOTSTRAP DARI SERVER (Otomatis terisi saat dibuka di Google Apps Script) -->
   <textarea id="gas-bootstrap" class="hidden" aria-hidden="true" readonly><?= bootstrapJson ?></textarea>
 
   <!-- BACKGROUND LAYER -->
@@ -244,6 +229,17 @@
           </div>
         </div>
 
+        <!-- Peringatan Jika Belum Terhubung ke Server GAS -->
+        <div id="localOnlyBanner" class="hidden mb-4 p-3 rounded-2xl bg-amber-500/20 backdrop-blur-md border border-amber-400/45 text-amber-100 text-[11px] leading-relaxed">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="font-extrabold text-amber-200">Server Sinkronisasi Belum Terhubung</p>
+              <p class="mt-0.5 text-amber-100/90">Perubahan saat ini hanya tersimpan di perangkat ini. Hubungkan URL Web App Google Apps Script (<code class="px-1 py-0.5 rounded bg-black/30">/exec</code>) agar sinkron ke semua HP.</p>
+            </div>
+            <button id="openServerSetupBtn" type="button" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-[10px] hover:bg-amber-300 cursor-pointer">Hubungkan</button>
+          </div>
+        </div>
+
         <!-- Header & Jam Digital WIB (Tampil di Beranda Utama) -->
         <header id="portalHeroHeader" class="flex flex-col items-center text-center mb-5">
           <div class="relative mb-3.5">
@@ -323,9 +319,9 @@
         </div>
 
         <!-- Banner Mode Kelola -->
-        <div id="editModeBanner" class="hidden mb-3 px-3.5 py-2 rounded-xl bg-amber-500/20 backdrop-blur-md border border-amber-400/40 text-amber-100 text-[11px] font-semibold flex items-center justify-between gap-2">
-          <span id="editModeStatusText">Mode Kelola Aktif: Gunakan ▲▼ untuk geser urutan cepat.</span>
-          <button type="button" id="finishEditModeBtn" class="underline font-bold cursor-pointer ml-1 shrink-0">Selesai</button>
+        <div id="editModeBanner" class="hidden mb-3 px-3.5 py-2 rounded-xl bg-amber-500/20 backdrop-blur-md border border-amber-400/40 text-amber-100 text-[11px] font-semibold flex items-center justify-between">
+          <span>Mode Kelola Aktif: Perubahan otomatis tersinkron ke semua HP staf.</span>
+          <button type="button" id="finishEditModeBtn" class="underline font-bold cursor-pointer ml-2 shrink-0">Selesai</button>
         </div>
 
         <!-- Daftar Kartu Tautan & Folder -->
@@ -362,7 +358,24 @@
             <svg id="settingsChevron" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
           </button>
 
-          <div id="settingsDrawer" class="hidden mt-3 p-4 rounded-2xl bg-slate-950/80 backdrop-blur-xl border border-white/15 text-left space-y-4 shadow-xl">
+          <div id="settingsDrawer" class="hidden mt-3 p-4 rounded-2xl bg-slate-950/85 backdrop-blur-xl border border-white/15 text-left space-y-4 shadow-xl">
+            <!-- Koneksi Server Cloud (Untuk Vercel / Hosting Eksternal) -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-300">Server Sinkronisasi Cloud</span>
+                <span id="serverConnBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">Belum Terhubung</span>
+              </div>
+              <p class="text-[10px] text-slate-300/85 leading-relaxed">
+                Tempel URL Web App Google Apps Script (<code class="text-cyan-200">https://script.google.com/macros/s/.../exec</code>) agar semua perangkat di Vercel sinkron otomatis.
+              </p>
+              <div class="flex items-center gap-1.5">
+                <input id="inputGasServerUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-2.5 py-2 rounded-xl bg-white/10 border border-white/15 text-[11px] font-medium text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-400" />
+                <button id="saveGasServerUrlBtn" type="button" class="shrink-0 px-3 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-[11px] font-extrabold cursor-pointer">Simpan</button>
+              </div>
+            </div>
+
+            <hr class="border-white/10" />
+
             <div class="space-y-3">
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-300">Transparansi Menu &amp; Kaca</span>
@@ -479,7 +492,6 @@
         <div id="urlFieldWrap">
           <label for="inputUrl" class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">URL Tautan <span class="text-rose-500">*</span></label>
           <input id="inputUrl" type="text" required placeholder="https://... atau drive.google.com/..." class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
-          <p id="gasUrlHint" class="hidden mt-1.5 text-[11px] font-semibold text-teal-600 dark:text-cyan-300">✓ URL Google Apps Script otomatis dioptimalkan agar bebas error di HP multi-akun Gmail.</p>
         </div>
 
         <div>
@@ -498,10 +510,8 @@
             <span id="modalIconEngineStatus" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold"></span>
           </div>
 
-          <!-- Tab Sumber & Gaya Ikon Online -->
           <div id="iconSourceTabs" class="flex items-center gap-1.5 overflow-x-auto pb-1 custom-scroll"></div>
 
-          <!-- Pencarian & Tag Cepat (Sembunyi saat tab Emoji/URL aktif) -->
           <div id="onlineIconSearchControls" class="space-y-2.5">
             <div class="relative">
               <input id="manualIconSearch" type="text" placeholder="Cari ribuan ikon unik (mis. ambulans, 3d, obat, lab, wa)..." class="w-full pl-3 pr-9 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500" />
@@ -512,7 +522,6 @@
             <div id="iconQuickTags" class="flex items-center gap-1.5 flex-wrap"></div>
           </div>
 
-          <!-- Panel Custom Emoji & URL Gambar/SVG -->
           <div id="customIconPanel" class="hidden space-y-3 p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
             <div>
               <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Pilih Emoji Cepat atau Ketik Sendiri</span>
@@ -576,8 +585,7 @@
       <div class="bg-white p-4 rounded-2xl border border-slate-200 flex items-center justify-center min-h-[212px]">
         <div id="qrContainer"></div>
       </div>
-      <p class="mt-2.5 text-[10px] text-center text-slate-500 dark:text-slate-400">Link otomatis dioptimalkan untuk HP dengan banyak akun Gmail.</p>
-      <div class="mt-3 flex items-center gap-2">
+      <div class="mt-4 flex items-center gap-2">
         <button id="copyQrUrlBtn" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-bold active:scale-95 cursor-pointer">Salin Link</button>
         <button id="downloadQrBtn" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold active:scale-95 cursor-pointer">Download QR</button>
       </div>
@@ -669,65 +677,18 @@
     (function () {
       'use strict';
 
+      /* =======================================================================
+       * KONFIGURASI SERVER GOOGLE APPS SCRIPT (UNTUK DEPLOY DI VERCEL)
+       * Tempel URL Web App Google Apps Script Anda (berakhiran /exec) di bawah
+       * ini sebelum deploy ke Vercel agar SEMUA perangkat otomatis sinkron!
+       * Contoh: 'https://script.google.com/macros/s/AKfycbxxxx.../exec'
+       * ======================================================================= */
+      var DEFAULT_GAS_WEB_APP_URL = '';
+
       var HTTPS = 'https:' + '//';
       var MAX_FOLDER_DEPTH = 3;
+      var AUTO_SYNC_INTERVAL_MS = 15000;
       var $ = function (id) { return document.getElementById(id); };
-
-      /* 0. NORMALISASI URL ANTI MULTI-LOGIN GOOGLE (/macros/u/3/s/ -> /a/gmail.com/macros/s/) */
-      var normalizeGasUrl = function (url) {
-        var s = String(url || '').trim();
-        if (!s) return '';
-        // Hapus segmen multi-akun Google (/u/0/, /u/1/, /u/3/, dst.) pada Drive & Docs
-        s = s.replace(/^(https:\/\/(?:drive|docs)\.google\.com\/(?:drive|spreadsheets|document|presentation|forms))\/u\/\d+\//i, '$1/');
-
-        // Pertahankan URL Workspace custom domain (/a/macros/domain.com/s/...)
-        var gasCustom = s.match(/^https:\/\/script\.google\.com\/a\/macros\/([^/]+)\/s\/([^/?#]+)(\/(?:exec|dev)(?:[?#].*)?)$/i);
-        if (gasCustom) {
-          return HTTPS + 'script.google.com/a/macros/' + gasCustom[1] + '/s/' + gasCustom[2] + gasCustom[3];
-        }
-
-        // Konversi URL GAS standar atau yang terjebak /macros/u/3/s/ ke jalur aman multi-akun
-        var gasMatch = s.match(/^https:\/\/script\.google\.com\/(?:a\/gmail\.com\/)?macros\/(?:u\/\d+\/)?s\/([^/?#]+)(\/(?:exec|dev)(?:[?#].*)?)$/i);
-        if (gasMatch) {
-          return HTTPS + 'script.google.com/a/gmail.com/macros/s/' + gasMatch[1] + gasMatch[2];
-        }
-        return s;
-      };
-
-      var toStandardGasExec = function (url) {
-        var s = String(url || '').trim();
-        var m = s.match(/^https:\/\/script\.google\.com\/(?:a\/(?:macros\/[^/]+\/|[^/]+\/))?macros\/(?:u\/\d+\/)?s\/([^/?#]+)(\/(?:exec|dev)(?:[?#].*)?)$/i);
-        return m ? (HTTPS + 'script.google.com/macros/s/' + m[1] + m[2]) : s;
-      };
-
-      /* 1. BOOTSTRAP & KONEKSI SERVER GAS (google.script.run + doPost Fallback) */
-      var BOOT = null;
-      try {
-        var bootEl = $('gas-bootstrap');
-        var rawBoot = bootEl ? String(bootEl.value || bootEl.textContent || '').trim() : '';
-        if (rawBoot && rawBoot.charAt(0) === '{') BOOT = JSON.parse(rawBoot);
-      } catch (e) {}
-
-      var SERVER_URL = (BOOT && typeof BOOT.webAppUrl === 'string') ? toStandardGasExec(BOOT.webAppUrl) : '';
-      var SAFE_SERVER_URL = (BOOT && typeof BOOT.safeWebAppUrl === 'string' && BOOT.safeWebAppUrl)
-        ? normalizeGasUrl(BOOT.safeWebAppUrl)
-        : normalizeGasUrl(SERVER_URL);
-      var INIT_DATA = (BOOT && BOOT.initialData) ? BOOT.initialData : null;
-
-      var getExecUrl = function () {
-        if (SAFE_SERVER_URL && SAFE_SERVER_URL.indexOf('/exec') !== -1) return SAFE_SERVER_URL;
-        if (SERVER_URL && SERVER_URL.indexOf('/exec') !== -1) return normalizeGasUrl(SERVER_URL);
-        try {
-          if (document.referrer && document.referrer.indexOf(HTTPS + 'script.google.com/') === 0 && document.referrer.indexOf('/exec') !== -1) {
-            return normalizeGasUrl(document.referrer.split('?')[0]);
-          }
-        } catch (e) {}
-        return '';
-      };
-
-      var PORTAL_URL = SAFE_SERVER_URL || getExecUrl() || normalizeGasUrl(window.location.href);
-      var hasGasRpc = function () { return Boolean(typeof google !== 'undefined' && google.script && google.script.run); };
-      var hasBackend = function () { return hasGasRpc() || Boolean(getExecUrl()); };
 
       var STORE = {
         LINKS: 'portal_igd_links_v4',
@@ -735,6 +696,8 @@
         BG: 'portal_igd_custom_bg_v4',
         PIN_SESSION: 'portal_igd_admin_pin_session_v4',
         PIN_LOCAL: 'portal_igd_local_pin_v4',
+        GAS_URL: 'portal_igd_gas_url_v1',
+        LAST_SYNC_AT: 'portal_igd_last_sync_at_v1',
       };
 
       var storage = {
@@ -743,8 +706,63 @@
         del: function (k, sess) { try { (sess ? sessionStorage : localStorage).removeItem(k); } catch (e) {} },
       };
 
-      var postJsonToEndpoint = function (url, action, args) {
-        return fetch(url, {
+      /* 1. BOOTSTRAP & KONEKSI SERVER GAS (google.script.run + Vercel HTTP Fallback) */
+      var BOOT = null;
+      try {
+        var bootEl = $('gas-bootstrap');
+        var rawBoot = bootEl ? String(bootEl.value || bootEl.textContent || '').trim() : '';
+        if (rawBoot && rawBoot.charAt(0) === '{') BOOT = JSON.parse(rawBoot);
+      } catch (e) {}
+
+      var SERVER_URL = (BOOT && typeof BOOT.webAppUrl === 'string') ? BOOT.webAppUrl : '';
+      var INIT_DATA = (BOOT && BOOT.initialData) ? BOOT.initialData : null;
+
+      var isValidGasExecUrl = function (u) {
+        var s = String(u || '').trim();
+        return s.indexOf(HTTPS + 'script.google.com/') === 0 && s.indexOf('/exec') !== -1;
+      };
+
+      var getExecUrl = function () {
+        var savedUrl = String(storage.get(STORE.GAS_URL) || '').trim();
+        if (isValidGasExecUrl(savedUrl)) return savedUrl.split('?')[0];
+
+        var cfgUrl = String(DEFAULT_GAS_WEB_APP_URL || '').trim();
+        if (isValidGasExecUrl(cfgUrl)) return cfgUrl.split('?')[0];
+
+        try {
+          if (document.referrer && isValidGasExecUrl(document.referrer)) {
+            return document.referrer.split('?')[0];
+          }
+        } catch (e) {}
+
+        return isValidGasExecUrl(SERVER_URL) ? SERVER_URL.split('?')[0] : '';
+      };
+
+      var isExternalHost = function () {
+        var host = window.location.hostname || '';
+        return Boolean(host && host.indexOf('googleusercontent.com') === -1 && host.indexOf('script.google.com') === -1);
+      };
+
+      var PORTAL_URL = isExternalHost()
+        ? window.location.href.split('#')[0]
+        : (getExecUrl() || SERVER_URL || window.location.href);
+
+      var hasGasRpc = function () { return Boolean(typeof google !== 'undefined' && google.script && google.script.run); };
+      var hasBackend = function () { return hasGasRpc() || Boolean(getExecUrl()); };
+
+      var parseGasJsonResponse = function (txt) {
+        var trimmed = String(txt || '').trim();
+        if (trimmed.charAt(0) !== '{') {
+          throw new Error('Respons server bukan JSON. Pastikan akses Web App GAS diatur ke "Siapa saja (Anyone)".');
+        }
+        return JSON.parse(trimmed);
+      };
+
+      var callHttpEndpoint = function (action, args) {
+        var url = getExecUrl();
+        if (!url) return Promise.reject(new Error('URL server Google Apps Script belum diatur.'));
+
+        var postReq = fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: action, args: args }),
@@ -754,33 +772,38 @@
             if (!r.ok) throw new Error('HTTP ' + r.status);
             return r.text();
           })
-          .then(function (txt) {
-            var trimmed = String(txt || '').trim();
-            if (trimmed.charAt(0) !== '{') {
-              throw new Error('Server belum diperbarui. Silakan Deploy > Versi baru di Apps Script.');
-            }
-            return JSON.parse(trimmed);
-          });
-      };
+          .then(parseGasJsonResponse);
 
-      var callPostFallback = function (action, args) {
-        var primaryUrl = getExecUrl();
-        if (!primaryUrl) return Promise.reject(new Error('URL server tidak tersedia.'));
-        return postJsonToEndpoint(primaryUrl, action, args).catch(function (firstErr) {
-          var altUrl = toStandardGasExec(primaryUrl);
-          if (altUrl && altUrl !== primaryUrl) {
-            return postJsonToEndpoint(altUrl, action, args);
-          }
-          throw firstErr;
-        });
+        // Untuk pembacaan data (getPortalData), sediakan fallback GET jika POST terhambat jaringan
+        if (action === 'getPortalData') {
+          return postReq.catch(function () {
+            return fetch(url + '?action=getPortalData&_ts=' + Date.now(), {
+              method: 'GET',
+              redirect: 'follow',
+            })
+              .then(function (r) {
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return r.text();
+              })
+              .then(parseGasJsonResponse);
+          });
+        }
+
+        return postReq;
       };
 
       var callServer = function (action, a1, a2, a3) {
-        if (!hasBackend()) return Promise.reject(new Error('Bukan lingkungan Apps Script'));
+        if (!hasBackend()) return Promise.reject(new Error('Server Google Apps Script belum dihubungkan'));
+        var args = [a1, a2, a3];
+
+        // Jika berjalan di Vercel / browser eksternal, langsung gunakan HTTP endpoint GAS
+        if (!hasGasRpc()) {
+          return callHttpEndpoint(action, args);
+        }
+
         return new Promise(function (resolve, reject) {
           var settled = false;
           var fbStarted = false;
-          var args = [a1, a2, a3];
 
           var finish = function (res) {
             if (settled) return;
@@ -805,18 +828,13 @@
               fail(reason);
               return;
             }
-            callPostFallback(action, args).then(finish).catch(function (err) {
+            callHttpEndpoint(action, args).then(finish).catch(function (err) {
               fail((err && err.message) || reason);
             });
           };
 
           var fbTimer = setTimeout(function () { startFallback('Waktu koneksi ke server habis. Silakan coba lagi.'); }, 2500);
           var hardTimer = setTimeout(function () { fail('Waktu koneksi ke server habis. Silakan coba lagi.'); }, 20000);
-
-          if (!hasGasRpc()) {
-            startFallback('Gagal terhubung ke server Cloud.');
-            return;
-          }
 
           try {
             var run = google.script.run.withSuccessHandler(finish).withFailureHandler(function (err) {
@@ -995,9 +1013,9 @@
       ];
 
       var FALLBACK_LINKS = [
-        { id: 'default-jadwal', type: 'link', title: 'Jadwal Harian IGD', subtitle: 'Cek jadwal jaga & pembagian shift harian', url: HTTPS + 'script.google.com/a/gmail.com/macros/s/AKfycbyh_FZiRJrrJzcdy8LkaZOQupgD9BczDm0d8OpHJhK264pyPRRRTRQuD8elgvIfGEgp/exec', accent: 'blue', icon: { type: 'local', value: 'calendar', fallback: 'calendar' } },
-        { id: 'default-laporan', type: 'link', title: 'Laporan Shift IGD', subtitle: 'Input & rekap laporan serah terima jaga', url: HTTPS + 'script.google.com/a/gmail.com/macros/s/AKfycbxevHe8z1tb72US7tcLIbPpf2ib6Ke53bC0HbnThcnqBzS8MMu0PSEhrqp3MfwMbWgH/exec', accent: 'teal', icon: { type: 'local', value: 'clipboard', fallback: 'clipboard' } },
-        { id: 'default-emr', type: 'link', title: 'Code EMR', subtitle: 'Akses cepat sistem & kode EMR IGD', url: HTTPS + 'script.google.com/a/gmail.com/macros/s/AKfycbxevHe8z1tb72US7tcLIbPpf2ib6Ke53bC0HbnThcnqBzS8MMu0PSEhrqp3MfwMbWgH/exec', accent: 'rose', icon: { type: 'local', value: 'heart-pulse', fallback: 'heart-pulse' } },
+        { id: 'default-jadwal', type: 'link', title: 'Jadwal Harian IGD', subtitle: 'Cek jadwal jaga & pembagian shift harian', url: HTTPS + 'script.google.com/macros/s/AKfycbyh_FZiRJrrJzcdy8LkaZOQupgD9BczDm0d8OpHJhK264pyPRRRTRQuD8elgvIfGEgp/exec', accent: 'blue', icon: { type: 'local', value: 'calendar', fallback: 'calendar' } },
+        { id: 'default-laporan', type: 'link', title: 'Laporan Shift IGD', subtitle: 'Input & rekap laporan serah terima jaga', url: HTTPS + 'script.google.com/macros/s/AKfycbxevHe8z1tb72US7tcLIbPpf2ib6Ke53bC0HbnThcnqBzS8MMu0PSEhrqp3MfwMbWgH/exec', accent: 'teal', icon: { type: 'local', value: 'clipboard', fallback: 'clipboard' } },
+        { id: 'default-emr', type: 'link', title: 'Code EMR', subtitle: 'Akses cepat sistem & kode EMR IGD', url: HTTPS + 'script.google.com/macros/s/AKfycbxevHe8z1tb72US7tcLIbPpf2ib6Ke53bC0HbnThcnqBzS8MMu0PSEhrqp3MfwMbWgH/exec', accent: 'rose', icon: { type: 'local', value: 'heart-pulse', fallback: 'heart-pulse' } },
         { id: 'default-formulir', type: 'link', title: 'Formulir IGD', subtitle: 'Kumpulan dokumen & formulir Google Drive', url: HTTPS + 'drive.google.com/drive/folders/1hs8iC7wVXYAfvNjEFH0TCeRBzoAG-Tfz', accent: 'amber', icon: { type: 'local', value: 'folder', fallback: 'folder' } },
       ];
 
@@ -1006,11 +1024,11 @@
       var folderStack = [];
       var app = Object.assign({}, DEFAULT_APP);
       var customBg = '';
+      var lastServerUpdatedAt = storage.get(STORE.LAST_SYNC_AT) || '';
       var adminPin = storage.get(STORE.PIN_SESSION, true) || '';
       var verifiedOldPin = '';
       var pendingAction = null;
       var pinSeq = 0;
-      var saveSeq = 0;
       var editMode = false;
       var syncing = false;
       var searchQ = '';
@@ -1024,7 +1042,6 @@
       var manualIconPicked = false;
       var iconTimer = null;
       var reorderTimer = null;
-      var reorderDirty = false;
       var onConfirmOk = null;
       var toastTimer = null;
 
@@ -1185,7 +1202,7 @@
           } else {
             out.push({
               label: (prefix ? '📁 ' + prefix + ' › ' : '') + it.title,
-              url: normalizeUrl(it.url),
+              url: it.url,
             });
           }
         });
@@ -1345,12 +1362,35 @@
         openPinModal();
       };
 
-      /* 7. CLOUD SYNC & PERSISTENCE (ANTI RACE-CONDITION) */
+      /* 7. CLOUD SYNC & PERSISTENCE */
+      var updateServerConnectionUI = function () {
+        var connected = hasBackend();
+        var currentUrl = getExecUrl();
+        var banner = $('localOnlyBanner');
+        var badge = $('serverConnBadge');
+        var input = $('inputGasServerUrl');
+
+        if (banner) banner.classList.toggle('hidden', connected);
+        if (input && currentUrl && !input.value) input.value = currentUrl;
+        if (badge) {
+          if (connected) {
+            badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
+            badge.textContent = 'Terhubung';
+          } else {
+            badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300';
+            badge.textContent = 'Belum Terhubung';
+          }
+        }
+      };
+
       var setSyncUI = function (state) {
         var ping = $('netStatusPing');
         var dot = $('netStatusDot');
         var text = $('netStatusText');
         var icon = $('syncIcon');
+        var btn = $('syncRefreshBtn');
+
+        updateServerConnectionUI();
 
         if (!navigator.onLine) {
           syncing = false;
@@ -1358,6 +1398,15 @@
           dot.className = 'relative inline-flex rounded-full h-2 w-2 bg-amber-400';
           text.className = 'text-[11px] font-bold tracking-wide text-amber-700 dark:text-amber-300 uppercase';
           text.textContent = 'Offline';
+          btn.title = 'Perangkat sedang offline';
+          icon.classList.remove('sync-spinning');
+        } else if (!hasBackend()) {
+          syncing = false;
+          ping.className = 'hidden';
+          dot.className = 'relative inline-flex rounded-full h-2 w-2 bg-amber-400';
+          text.className = 'text-[11px] font-bold tracking-wide text-amber-700 dark:text-amber-300 uppercase';
+          text.textContent = 'Mode Lokal';
+          btn.title = 'Server Google Apps Script belum dihubungkan';
           icon.classList.remove('sync-spinning');
         } else if (state === 'syncing') {
           syncing = true;
@@ -1365,6 +1414,7 @@
           dot.className = 'relative inline-flex rounded-full h-2 w-2 bg-cyan-400';
           text.className = 'text-[11px] font-bold tracking-wide text-cyan-700 dark:text-cyan-300 uppercase';
           text.textContent = 'Sinkron...';
+          btn.title = 'Menyinkronkan data dengan server...';
           icon.classList.add('sync-spinning');
         } else if (state === 'error') {
           syncing = false;
@@ -1372,6 +1422,7 @@
           dot.className = 'relative inline-flex rounded-full h-2 w-2 bg-rose-400';
           text.className = 'text-[11px] font-bold tracking-wide text-rose-600 dark:text-rose-300 uppercase';
           text.textContent = 'Gagal Sync';
+          btn.title = 'Gagal terhubung ke server. Klik untuk coba lagi.';
           icon.classList.remove('sync-spinning');
         } else {
           syncing = false;
@@ -1379,89 +1430,115 @@
           dot.className = 'relative inline-flex rounded-full h-2 w-2 bg-emerald-400';
           text.className = 'text-[11px] font-bold tracking-wide text-emerald-700 dark:text-emerald-300 uppercase';
           text.textContent = 'Cloud Sync';
+          btn.title = 'Terhubung ke Cloud • Klik untuk sinkronisasi manual';
           icon.classList.remove('sync-spinning');
         }
         updateIconBadge();
       };
 
-      var cancelPendingReorder = function () {
-        clearTimeout(reorderTimer);
-        reorderTimer = null;
-        reorderDirty = false;
+      var applyRemotePortalPayload = function (res, forceApply) {
+        var serverStamp = String(res.updatedAt || '');
+        var isNewer = Boolean(forceApply || !lastServerUpdatedAt || (serverStamp && serverStamp !== lastServerUpdatedAt));
+
+        if (!isNewer) return false;
+
+        if (Array.isArray(res.links)) {
+          links = normalizeItemsTree(res.links, 0);
+          storage.set(STORE.LINKS, JSON.stringify(links));
+          // Jangan ganggu jika user sedang mengetik di dalam modal edit
+          if ($('linkModal').classList.contains('hidden')) {
+            renderLinks();
+          }
+        }
+
+        if (res.appearance && typeof res.appearance === 'object') {
+          app = normalizeApp(res.appearance);
+          storage.set(STORE.APP, JSON.stringify(app));
+          applyApp();
+        }
+
+        if (typeof res.customBg === 'string') {
+          customBg = res.customBg;
+          if (customBg) {
+            storage.set(STORE.BG, customBg);
+            setCustomBg(customBg);
+          } else {
+            resetVectorBg(false);
+          }
+        }
+
+        if (serverStamp) {
+          lastServerUpdatedAt = serverStamp;
+          storage.set(STORE.LAST_SYNC_AT, serverStamp);
+        }
+
+        return true;
       };
 
-      var syncFromCloud = function (notify) {
+      var syncFromCloud = function (notify, silent) {
         if (!navigator.onLine) {
           if (notify) showToast('Perangkat sedang offline', true);
-          return Promise.resolve();
+          return Promise.resolve(false);
         }
-        cancelPendingReorder();
-        var mySaveSeq = ++saveSeq;
-        setSyncUI('syncing');
-        var spinWait = new Promise(function (r) { setTimeout(r, 450); });
 
         if (!hasBackend()) {
-          return spinWait.then(function () {
-            renderLinks();
-            setSyncUI('online');
-            if (notify) showToast('Data portal terbaru berhasil disinkronkan!');
-          });
+          setSyncUI('local');
+          if (notify) {
+            showToast('Hubungkan URL Server Google Apps Script di Pengaturan terlebih dahulu', true);
+            $('settingsDrawer').classList.remove('hidden');
+            $('settingsChevron').style.transform = 'rotate(180deg)';
+          }
+          return Promise.resolve(false);
         }
+
+        if (!silent) setSyncUI('syncing');
+        var spinWait = silent ? Promise.resolve() : new Promise(function (r) { setTimeout(r, 400); });
 
         return Promise.all([callServer('getPortalData'), spinWait])
           .then(function (arr) {
-            if (mySaveSeq !== saveSeq) return;
             var res = arr[0];
             if (res && res.ok) {
-              if (Array.isArray(res.links)) {
-                links = normalizeItemsTree(res.links, 0);
-                storage.set(STORE.LINKS, JSON.stringify(links));
-                renderLinks();
-              }
-              if (res.appearance && !storage.get(STORE.APP)) {
-                app = normalizeApp(res.appearance);
-                applyApp();
-              }
-              if (typeof res.customBg === 'string') {
-                customBg = res.customBg;
-                customBg ? setCustomBg(customBg) : resetVectorBg(false);
-              }
+              var changed = applyRemotePortalPayload(res, Boolean(notify));
               setSyncUI('online');
-              if (notify) showToast('Data portal terbaru berhasil disinkronkan!');
+              if (notify) {
+                showToast('Data portal terbaru berhasil disinkronkan!');
+              } else if (silent && changed) {
+                showToast('Portal diperbarui otomatis dari server');
+              }
+              return true;
             } else {
               setSyncUI('error');
               if (notify) showToast((res && res.message) || 'Gagal memuat data server', true);
+              return false;
             }
           })
           .catch(function (err) {
-            if (mySaveSeq !== saveSeq) return;
             setSyncUI('error');
             if (notify) showToast((err && err.message) || 'Koneksi ke server gagal', true);
+            return false;
           });
       };
 
       var saveLinksToCloud = function (okMsg) {
         storage.set(STORE.LINKS, JSON.stringify(links));
-        var mySeq = ++saveSeq;
-
         if (!hasBackend()) {
-          if (okMsg) showToast(okMsg);
+          setSyncUI('local');
+          if (okMsg) showToast(okMsg + ' (Lokal)');
           return Promise.resolve(true);
         }
         setSyncUI('syncing');
         return callServer('savePortalLinks', adminPin, JSON.stringify(links))
           .then(function (res) {
-            // Abaikan respons lama jika admin sudah melakukan perubahan urutan/edit lebih baru
-            if (mySeq !== saveSeq) return true;
             if (res && res.ok) {
               if (Array.isArray(res.links)) {
                 links = normalizeItemsTree(res.links, 0);
                 storage.set(STORE.LINKS, JSON.stringify(links));
               }
-              setSyncUI('online');
-              if (editMode && $('editModeStatusText')) {
-                $('editModeStatusText').textContent = 'Mode Kelola Aktif: Semua perubahan tersimpan di Cloud.';
+              if (res.updatedAt) {
+                lastServerUpdatedAt = String(res.updatedAt);
+                storage.set(STORE.LAST_SYNC_AT, lastServerUpdatedAt);
               }
+              setSyncUI('online');
               if (okMsg) showToast(okMsg);
               return true;
             }
@@ -1471,7 +1548,6 @@
             return false;
           })
           .catch(function (err) {
-            if (mySeq !== saveSeq) return false;
             setSyncUI('error');
             showToast((err && err.message) || 'Gagal terhubung ke server Cloud', true);
             return false;
@@ -1570,8 +1646,7 @@
       var normalizeUrl = function (raw) {
         var s = String(raw || '').trim();
         if (!s || /^(javascript|data|vbscript):/i.test(s)) return '';
-        var full = /^(https?:|mailto:|tel:)/i.test(s) ? s : HTTPS + s;
-        return normalizeGasUrl(full);
+        return /^(https?:|mailto:|tel:)/i.test(s) ? s : HTTPS + s;
       };
 
       var getHost = function (url) {
@@ -1680,7 +1755,7 @@
         $('folderBreadcrumbs').innerHTML = crumbs;
       };
 
-      var renderLinks = function (highlightId, skipAnim) {
+      var renderLinks = function (highlightId) {
         var ctx = getActiveContext();
         renderFolderHeader(ctx);
 
@@ -1708,8 +1783,6 @@
         }
         empty.classList.add('hidden');
 
-        var useAnim = !editMode && !skipAnim;
-
         box.innerHTML = entries.map(function (entry, idx) {
           var item = entry.item;
           var isFolder = item.type === 'folder';
@@ -1719,33 +1792,25 @@
             ? '<span class="inline-flex items-center gap-1 text-[10px] font-bold text-teal-700 dark:text-cyan-300 bg-cyan-500/15 border border-cyan-400/25 px-1.5 py-0.5 rounded-md mb-1 max-w-full truncate">📁 ' + esc(entry.path.join(' › ')) + '</span>'
             : '';
 
-          var showEdgeBtns = ctx.list.length > 2;
           var controls = !editMode ? '' :
-            '<div class="px-3.5 pb-3 pt-2 border-t border-white/15 flex items-center justify-between gap-1.5">' +
-              '<div class="flex items-center gap-1">' +
+            '<div class="px-3.5 pb-3 pt-2 border-t border-white/15 flex items-center justify-between gap-2">' +
+              '<div class="flex items-center gap-1.5">' +
                 (realIdx !== -1
-                  ? '<span data-order-badge class="px-1.5 py-0.5 rounded-md bg-white/15 text-[10px] font-extrabold text-slate-700 dark:text-cyan-200 tabular-nums mr-0.5">#' + (realIdx + 1) + '</span>' +
-                    '<button type="button" data-action="move-up" data-index="' + realIdx + '"' + (realIdx === 0 ? ' disabled' : '') + ' class="w-8 h-8 inline-flex items-center justify-center rounded-lg bg-white/15 text-slate-800 dark:text-white disabled:opacity-30 active:scale-90 hover:bg-white/25 cursor-pointer" title="Naik 1 tingkat"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg></button>' +
-                    '<button type="button" data-action="move-down" data-index="' + realIdx + '"' + (realIdx === ctx.list.length - 1 ? ' disabled' : '') + ' class="w-8 h-8 inline-flex items-center justify-center rounded-lg bg-white/15 text-slate-800 dark:text-white disabled:opacity-30 active:scale-90 hover:bg-white/25 cursor-pointer" title="Turun 1 tingkat"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg></button>' +
-                    (showEdgeBtns
-                      ? '<button type="button" data-action="move-top" data-index="' + realIdx + '"' + (realIdx === 0 ? ' disabled' : '') + ' class="w-8 h-8 inline-flex items-center justify-center rounded-lg bg-white/10 text-slate-700 dark:text-cyan-200 disabled:opacity-30 active:scale-90 hover:bg-white/20 cursor-pointer" title="Pindah ke Paling Atas"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5h14M12 19V9m0 0l-4 4m4-4l4 4"/></svg></button>'
-                      : '')
+                  ? '<button type="button" data-action="move-up" data-index="' + realIdx + '"' + (realIdx === 0 ? ' disabled' : '') + ' class="p-1.5 rounded-lg bg-white/15 text-slate-800 dark:text-white disabled:opacity-35 hover:bg-white/25 cursor-pointer" title="Naikkan"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg></button>' +
+                    '<button type="button" data-action="move-down" data-index="' + realIdx + '"' + (realIdx === ctx.list.length - 1 ? ' disabled' : '') + ' class="p-1.5 rounded-lg bg-white/15 text-slate-800 dark:text-white disabled:opacity-35 hover:bg-white/25 cursor-pointer" title="Turunkan"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg></button>'
                   : '<span class="text-[10px] text-slate-400 font-semibold">Hasil cari</span>') +
               '</div>' +
               '<div class="flex items-center gap-1.5">' +
-                (isFolder ? '<button type="button" data-action="quick-add-in-folder" data-id="' + esc(item.id) + '" class="px-2.5 py-1.5 rounded-lg bg-cyan-500/25 border border-cyan-400/35 text-cyan-900 dark:text-cyan-200 text-[11px] font-bold hover:bg-cyan-500/40 cursor-pointer">+ Isi</button>' : '') +
-                '<button type="button" data-action="edit" data-id="' + esc(item.id) + '" class="px-2.5 py-1.5 rounded-lg bg-teal-500/25 border border-teal-400/35 text-teal-900 dark:text-cyan-200 text-[11px] font-bold hover:bg-teal-500/40 cursor-pointer">Edit</button>' +
-                '<button type="button" data-action="delete" data-id="' + esc(item.id) + '" class="px-2.5 py-1.5 rounded-lg bg-rose-500/25 border border-rose-400/35 text-rose-900 dark:text-rose-200 text-[11px] font-bold hover:bg-rose-500/40 cursor-pointer">Hapus</button>' +
+                (isFolder ? '<button type="button" data-action="quick-add-in-folder" data-id="' + esc(item.id) + '" class="px-2.5 py-1 rounded-lg bg-cyan-500/25 border border-cyan-400/35 text-cyan-900 dark:text-cyan-200 text-[11px] font-bold hover:bg-cyan-500/40 cursor-pointer">+ Isi</button>' : '') +
+                '<button type="button" data-action="edit" data-id="' + esc(item.id) + '" class="px-2.5 py-1 rounded-lg bg-teal-500/25 border border-teal-400/35 text-teal-900 dark:text-cyan-200 text-[11px] font-bold hover:bg-teal-500/40 cursor-pointer">Edit</button>' +
+                '<button type="button" data-action="delete" data-id="' + esc(item.id) + '" class="px-2.5 py-1 rounded-lg bg-rose-500/25 border border-rose-400/35 text-rose-900 dark:text-rose-200 text-[11px] font-bold hover:bg-rose-500/40 cursor-pointer">Hapus</button>' +
               '</div>' +
             '</div>';
-
-          var cardAnimCls = useAnim ? 'stagger-card ' : '';
-          var cardAnimStyle = useAnim ? (' style="animation-delay:' + Math.min(idx * 35, 180) + 'ms"') : '';
 
           if (isFolder) {
             var st = getFolderStats(item);
             var folderSub = item.subtitle || (st.direct === 0 ? 'Folder kosong • Tambah tautan di dalamnya' : 'Buka folder • ' + formatFolderBadge(item) + ' di dalamnya');
-            return '<div data-card-id="' + esc(item.id) + '" class="' + cardAnimCls + 'glass-card glass-folder-card group relative rounded-2xl' + (highlightId && item.id === highlightId ? ' card-new-highlight' : '') + '"' + cardAnimStyle + '>' +
+            return '<div data-card-id="' + esc(item.id) + '" class="stagger-card glass-card glass-folder-card group relative rounded-2xl hover:-translate-y-0.5' + (highlightId && item.id === highlightId ? ' card-new-highlight' : '') + '" style="animation-delay:' + Math.min(idx * 40, 200) + 'ms">' +
               '<div class="flex items-center gap-3 p-3.5">' +
                 '<button type="button" data-action="open-folder" data-id="' + esc(item.id) + '" class="flex items-center gap-3.5 flex-1 min-w-0 text-left focus:outline-none cursor-pointer">' +
                   '<div class="relative w-12 h-12 rounded-2xl bg-gradient-to-br ' + ac.grad + ' ' + ac.shadow + ' shadow-lg flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 ring-1 ring-white/25">' +
@@ -1773,7 +1838,7 @@
           }
 
           var sub = item.subtitle || getHost(item.url) || item.url;
-          return '<div data-card-id="' + esc(item.id) + '" class="' + cardAnimCls + 'glass-card group relative rounded-2xl' + (highlightId && item.id === highlightId ? ' card-new-highlight' : '') + '"' + cardAnimStyle + '>' +
+          return '<div data-card-id="' + esc(item.id) + '" class="stagger-card glass-card group relative rounded-2xl hover:-translate-y-0.5' + (highlightId && item.id === highlightId ? ' card-new-highlight' : '') + '" style="animation-delay:' + Math.min(idx * 40, 200) + 'ms">' +
             '<div class="flex items-center gap-3 p-3.5">' +
               '<a href="' + esc(item.url) + '" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3.5 flex-1 min-w-0 focus:outline-none">' +
                 '<div class="w-12 h-12 rounded-2xl bg-gradient-to-br ' + ac.grad + ' ' + ac.shadow + ' shadow-lg flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 ring-1 ring-white/20">' + renderIcon(item.icon, 'w-6 h-6') + '</div>' +
@@ -1803,70 +1868,15 @@
         }
       };
 
-      /* Pindah urutan kartu langsung di DOM (Zero-Rebuild + FLIP 60fps tanpa lag) */
-      var syncCardOrderControls = function (box, total) {
-        Array.prototype.forEach.call(box.children, function (card, i) {
-          var badge = card.querySelector('[data-order-badge]');
-          if (badge) badge.textContent = '#' + (i + 1);
-
-          var upBtn = card.querySelector('button[data-action="move-up"]');
-          if (upBtn) {
-            upBtn.dataset.index = String(i);
-            upBtn.disabled = (i === 0);
-          }
-
-          var downBtn = card.querySelector('button[data-action="move-down"]');
-          if (downBtn) {
-            downBtn.dataset.index = String(i);
-            downBtn.disabled = (i === total - 1);
-          }
-
-          var topBtn = card.querySelector('button[data-action="move-top"]');
-          if (topBtn) {
-            topBtn.dataset.index = String(i);
-            topBtn.disabled = (i === 0);
-          }
-        });
-      };
-
-      var animateCardFlip = function (cards, prevTops) {
-        if (!window.requestAnimationFrame) return;
-        cards.forEach(function (el, idx) {
-          var dy = prevTops[idx] - el.offsetTop;
-          if (!dy) return;
-          el.style.transition = 'none';
-          el.style.transform = 'translate3d(0,' + dy + 'px,0)';
-        });
-        requestAnimationFrame(function () {
-          requestAnimationFrame(function () {
-            cards.forEach(function (el) {
-              el.style.transition = 'transform 0.17s cubic-bezier(0.2, 0.85, 0.25, 1)';
-              el.style.transform = 'translate3d(0,0,0)';
-            });
-          });
-        });
-      };
-
-      var scheduleReorderSync = function () {
-        storage.set(STORE.LINKS, JSON.stringify(links));
-        reorderDirty = true;
-        if ($('editModeStatusText')) {
-          $('editModeStatusText').textContent = 'Urutan diubah (menyimpan otomatis ke Cloud...)';
-        }
-        clearTimeout(reorderTimer);
-        reorderTimer = setTimeout(function () {
-          reorderTimer = null;
-          reorderDirty = false;
-          saveLinksToCloud('Urutan menu disinkronkan!');
-        }, 1400);
-      };
-
-      var flushReorderIfDirty = function () {
-        if (!reorderDirty && !reorderTimer) return;
-        clearTimeout(reorderTimer);
-        reorderTimer = null;
-        reorderDirty = false;
-        saveLinksToCloud('Urutan menu disinkronkan!');
+      var toggleEditMode = function (forceOff) {
+        editMode = forceOff ? false : !editMode;
+        var btn = $('toggleEditModeBtn');
+        btn.setAttribute('aria-pressed', String(editMode));
+        btn.classList.toggle('ring-2', editMode);
+        btn.classList.toggle('ring-amber-400', editMode);
+        $('editModeLabel').textContent = editMode ? 'Selesai' : 'Kelola';
+        $('editModeBanner').classList.toggle('hidden', !editMode);
+        renderLinks();
       };
 
       var moveLink = function (idx, dir) {
@@ -1874,72 +1884,10 @@
         var list = ctx.list;
         var next = idx + dir;
         if (next < 0 || next >= list.length) return;
-
-        var tmp = list[idx];
-        list[idx] = list[next];
-        list[next] = tmp;
-
-        var box = $('linksContainer');
-        var cardA = box.children[idx];
-        var cardB = box.children[next];
-
-        if (!searchQ && cardA && cardB) {
-          var prevTopA = cardA.offsetTop;
-          var prevTopB = cardB.offsetTop;
-
-          if (dir === -1) box.insertBefore(cardA, cardB);
-          else box.insertBefore(cardB, cardA);
-
-          syncCardOrderControls(box, list.length);
-          animateCardFlip([cardA, cardB], [prevTopA, prevTopB]);
-        } else {
-          renderLinks(null, true);
-        }
-
-        scheduleReorderSync();
-      };
-
-      var moveLinkToTop = function (idx) {
-        var ctx = getActiveContext();
-        var list = ctx.list;
-        if (idx <= 0 || idx >= list.length) return;
-
-        var movedItem = list.splice(idx, 1)[0];
-        list.unshift(movedItem);
-
-        var box = $('linksContainer');
-        var targetCard = box.children[idx];
-        if (!searchQ && targetCard && box.firstElementChild) {
-          var affected = Array.prototype.slice.call(box.children, 0, idx + 1);
-          var prevTops = affected.map(function (el) { return el.offsetTop; });
-          box.insertBefore(targetCard, box.firstElementChild);
-          syncCardOrderControls(box, list.length);
-          animateCardFlip(affected, prevTops);
-        } else {
-          renderLinks(null, true);
-        }
-
-        scheduleReorderSync();
-      };
-
-      var toggleEditMode = function (forceOff) {
-        var nextState = forceOff ? false : !editMode;
-        if (editMode && !nextState) {
-          flushReorderIfDirty();
-        }
-        editMode = nextState;
-        document.body.classList.toggle('is-edit-mode', editMode);
-
-        var btn = $('toggleEditModeBtn');
-        btn.setAttribute('aria-pressed', String(editMode));
-        btn.classList.toggle('ring-2', editMode);
-        btn.classList.toggle('ring-amber-400', editMode);
-        $('editModeLabel').textContent = editMode ? 'Selesai' : 'Kelola';
-        if ($('editModeStatusText')) {
-          $('editModeStatusText').textContent = 'Mode Kelola Aktif: Gunakan ▲▼ untuk geser urutan cepat.';
-        }
-        $('editModeBanner').classList.toggle('hidden', !editMode);
-        renderLinks(null, true);
+        var tmp = list[idx]; list[idx] = list[next]; list[next] = tmp;
+        renderLinks();
+        clearTimeout(reorderTimer);
+        reorderTimer = setTimeout(function () { saveLinksToCloud('Urutan menu disinkronkan!'); }, 600);
       };
 
       /* 10. PENCARI IKON OTOMATIS & PRATINJAU KARTU */
@@ -1960,14 +1908,6 @@
         }
       };
 
-      var updateGasUrlHint = function () {
-        var hint = $('gasUrlHint');
-        if (!hint) return;
-        var val = String($('inputUrl').value || '').trim();
-        var isGas = pickedType === 'link' && /script\.google\.com\//i.test(val);
-        hint.classList.toggle('hidden', !isGas);
-      };
-
       var applyItemTypeUI = function (type) {
         pickedType = type === 'folder' ? 'folder' : 'link';
         var isFolder = pickedType === 'folder';
@@ -1980,7 +1920,6 @@
         $('urlFieldWrap').classList.toggle('hidden', isFolder);
         $('inputUrl').required = !isFolder;
         if (isFolder) $('faviconSuggestionWrap').classList.add('hidden');
-        updateGasUrlHint();
 
         $('titleFieldLabel').innerHTML = (isFolder ? 'Nama Folder ' : 'Judul Link ') + '<span class="text-rose-500">*</span>';
         $('inputTitle').placeholder = isFolder
@@ -2303,10 +2242,14 @@
         if (window.__PORTAL_IGD_BOOTED__) return;
         window.__PORTAL_IGD_BOOTED__ = true;
 
-        // Hydrate data awal & normalkan URL GAS agar aman di HP multi-akun
+        // Hydrate data awal
         if (INIT_DATA && Array.isArray(INIT_DATA.links)) {
           links = normalizeItemsTree(INIT_DATA.links, 0);
           storage.set(STORE.LINKS, JSON.stringify(links));
+          if (INIT_DATA.updatedAt) {
+            lastServerUpdatedAt = String(INIT_DATA.updatedAt);
+            storage.set(STORE.LAST_SYNC_AT, lastServerUpdatedAt);
+          }
         } else {
           try {
             var cached = JSON.parse(storage.get(STORE.LINKS) || 'null');
@@ -2327,10 +2270,62 @@
         updateLockUI();
         updateClock();
         setInterval(updateClock, 1000);
-        setSyncUI('online');
+        setSyncUI(hasBackend() ? 'online' : 'local');
 
-        window.addEventListener('online', function () { setSyncUI('online'); });
+        window.addEventListener('online', function () {
+          setSyncUI(hasBackend() ? 'online' : 'local');
+          if (hasBackend()) syncFromCloud(false, true);
+        });
         window.addEventListener('offline', function () { setSyncUI('offline'); });
+
+        // Auto-sync saat pengguna kembali membuka tab / aplikasi di HP
+        document.addEventListener('visibilitychange', function () {
+          if (document.visibilityState === 'visible' && hasBackend() && navigator.onLine && !syncing) {
+            syncFromCloud(false, true);
+          }
+        });
+        window.addEventListener('focus', function () {
+          if (hasBackend() && navigator.onLine && !syncing) {
+            syncFromCloud(false, true);
+          }
+        });
+
+        // Auto-sync berkala setiap 15 detik agar perubahan antarperangkat langsung masuk tanpa refresh
+        setInterval(function () {
+          if (document.visibilityState === 'visible' && hasBackend() && navigator.onLine && !syncing && !editMode) {
+            syncFromCloud(false, true);
+          }
+        }, AUTO_SYNC_INTERVAL_MS);
+
+        // Tombol "Hubungkan" pada banner mode lokal
+        $('openServerSetupBtn').addEventListener('click', function () {
+          $('settingsDrawer').classList.remove('hidden');
+          $('settingsChevron').style.transform = 'rotate(180deg)';
+          setTimeout(function () { $('inputGasServerUrl').focus(); }, 60);
+        });
+
+        // Simpan URL Server GAS dari Pengaturan
+        $('saveGasServerUrlBtn').addEventListener('click', function () {
+          var raw = $('inputGasServerUrl').value.trim();
+          if (!raw) {
+            storage.del(STORE.GAS_URL);
+            lastServerUpdatedAt = '';
+            storage.del(STORE.LAST_SYNC_AT);
+            setSyncUI(hasBackend() ? 'online' : 'local');
+            showToast('URL server kustom dihapus');
+            return;
+          }
+          var norm = normalizeUrl(raw).split('?')[0];
+          if (!isValidGasExecUrl(norm)) {
+            showToast('URL harus berupa link Google Apps Script Web App (/exec)', true);
+            return;
+          }
+          storage.set(STORE.GAS_URL, norm);
+          lastServerUpdatedAt = '';
+          storage.del(STORE.LAST_SYNC_AT);
+          updateServerConnectionUI();
+          syncFromCloud(true, false);
+        });
 
         // Navigasi Folder & Breadcrumb
         $('folderBackBtn').addEventListener('click', navigateBackFolder);
@@ -2347,7 +2342,7 @@
         });
 
         // Cloud Sync button
-        $('syncRefreshBtn').addEventListener('click', function () { if (!syncing) syncFromCloud(true); });
+        $('syncRefreshBtn').addEventListener('click', function () { if (!syncing) syncFromCloud(true, false); });
 
         // Admin Lock & PIN Modal
         $('adminLockBtn').addEventListener('click', function () { adminPin ? lockAdmin() : openPinModal(); });
@@ -2501,23 +2496,21 @@
           if (b) { pickedAccent = b.dataset.pickAccent; renderAccents(); updatePreview(); }
         });
 
-        ['faviconSuggestionContainer', 'onlineIconsGrid', 'localIconsGrid'].forEach(function (gid) {
-          $(gid).addEventListener('click', function (e) {
+        ['faviconSuggestionContainer', 'onlineIconsGrid', 'localIconsGrid'].forEach(function (id) {
+          $(id).addEventListener('click', function (e) {
             var b = e.target.closest('button[data-pick-icon-type]');
             if (b) selectIcon(b.dataset.pickIconType, b.dataset.pickIconValue, b.dataset.pickIconFallback, true);
           });
         });
 
-        // Sumber & Gaya Ikon Online + Emoji/URL Custom
         $('iconSourceTabs').addEventListener('click', function (e) {
           var b = e.target.closest('button[data-icon-source]');
           if (!b) return;
           pickedIconSource = b.dataset.iconSource;
-          onlineIconLimit = 30;
           renderIconSourceTabs();
           if (pickedIconSource !== 'custom') {
-            var qNow = $('manualIconSearch').value.trim() || $('inputTitle').value.trim();
-            searchOnlineIcons(qNow, true, 30);
+            var q = $('manualIconSearch').value.trim() || $('inputTitle').value.trim();
+            searchOnlineIcons(q, true, 30);
           }
         });
 
@@ -2538,369 +2531,373 @@
         $('customEmojiGrid').addEventListener('click', function (e) {
           var b = e.target.closest('button[data-pick-emoji]');
           if (!b) return;
-          var em = b.dataset.pickEmoji;
-          $('inputCustomEmoji').value = em;
-          selectIcon('emoji', em, pickedType === 'folder' ? 'folder' : 'link', true);
+          $('inputCustomEmoji').value = b.dataset.pickEmoji;
+          selectIcon('emoji', b.dataset.pickEmoji, pickedType === 'folder' ? 'folder' : 'link', true);
         });
 
         $('applyCustomEmojiBtn').addEventListener('click', function () {
-          var em = String($('inputCustomEmoji').value || '').trim();
-          if (!em) { showToast('Masukkan emoji terlebih dahulu', true); return; }
-          selectIcon('emoji', em, pickedType === 'folder' ? 'folder' : 'link', true);
+          var em = $('inputCustomEmoji').value.trim();
+          if (!em) { showToast('Ketik atau tempel emoji terlebih dahulu', true); return; }
+          selectIcon('emoji', em.slice(0, 8), pickedType === 'folder' ? 'folder' : 'link', true);
           showToast('Ikon emoji diterapkan!');
         });
 
         $('applyCustomUrlBtn').addEventListener('click', function () {
-          var raw = String($('inputCustomIconUrl').value || '').trim();
-          var clean = normalizeUrl(raw);
-          if (!clean) { showToast('Masukkan URL gambar ikon yang valid', true); return; }
-          selectIcon('url', clean, pickedType === 'folder' ? 'folder' : 'link', true);
-          showToast('URL gambar ikon diterapkan!');
+          var raw = normalizeUrl($('inputCustomIconUrl').value);
+          if (!raw) { showToast('Masukkan URL gambar/SVG yang valid', true); return; }
+          selectIcon('url', raw, pickedType === 'folder' ? 'folder' : 'link', true);
+          showToast('Ikon dari URL diterapkan!');
         });
 
-        $('inputTitle').addEventListener('input', function () {
-          updatePreview();
+        var scheduleIcon = function (q, manual) {
           clearTimeout(iconTimer);
-          iconTimer = setTimeout(function () { searchOnlineIcons($('inputTitle').value, false); }, 350);
-        });
-        $('inputUrl').addEventListener('input', function () {
-          updatePreview();
-          updateGasUrlHint();
-          clearTimeout(iconTimer);
-          iconTimer = setTimeout(function () { searchOnlineIcons($('inputTitle').value, false); }, 350);
-        });
+          iconTimer = setTimeout(function () { searchOnlineIcons(q, manual, 30); }, 400);
+        };
+        $('inputTitle').addEventListener('input', function () { updatePreview(); scheduleIcon('', false); });
+        $('inputUrl').addEventListener('input', function () { updatePreview(); scheduleIcon('', false); });
         $('inputSubtitle').addEventListener('input', updatePreview);
         $('manualIconSearch').addEventListener('input', function (e) {
           renderLocalIcons(e.target.value);
-          clearTimeout(iconTimer);
-          iconTimer = setTimeout(function () { searchOnlineIcons(e.target.value, true); }, 320);
+          if (e.target.value.trim().length >= 2) scheduleIcon(e.target.value, true);
         });
 
         $('linkForm').addEventListener('submit', function (e) {
           e.preventDefault();
-          var btn = $('submitLinkBtn');
-          if (btn.disabled) return;
-
-          var title = $('inputTitle').value.trim();
-          var isFolder = pickedType === 'folder';
-          var url = isFolder ? '' : normalizeUrl($('inputUrl').value);
-          var sub = $('inputSubtitle').value.trim();
-          var targetParentId = $('inputParentFolder').value || '';
-
-          if (!title) { showToast(isFolder ? 'Nama folder wajib diisi' : 'Judul wajib diisi', true); return; }
-          if (!isFolder && !url) { showToast('URL tidak valid', true); return; }
+          if ($('submitLinkBtn').disabled) return;
 
           var editId = $('editLinkId').value;
-          var snapshot = cloneData(links);
-          var isNewItem = false;
-          var savedItemId = editId;
+          var isFolder = pickedType === 'folder';
+          var title = $('inputTitle').value.trim();
+          var url = isFolder ? '' : normalizeUrl($('inputUrl').value);
+          var subtitle = $('inputSubtitle').value.trim();
+          var targetParentId = $('inputParentFolder').value || '';
+
+          if (!title) { showToast(isFolder ? 'Nama folder wajib diisi' : 'Judul link wajib diisi', true); return; }
+          if (!isFolder && !url) { showToast('URL valid wajib diisi', true); return; }
+
+          var idleLabel = isFolder ? 'Simpan Folder' : 'Simpan Link';
+          setBtnBusy('submitLinkBtn', true, 'Menyimpan...', idleLabel);
+
+          var backup = cloneData(links);
+          var targetId = editId || ((isFolder ? 'folder-' : 'link-') + Date.now());
+
+          var getTargetArray = function (pid) {
+            if (!pid) return links;
+            var meta = findItemWithParent(links, pid);
+            if (meta && meta.item.type === 'folder') {
+              if (!Array.isArray(meta.item.items)) meta.item.items = [];
+              return meta.item.items;
+            }
+            return links;
+          };
 
           if (editId) {
-            var foundMeta = findItemWithParent(links, editId);
-            if (!foundMeta) return;
-            var itemObj = foundMeta.item;
-            itemObj.title = title;
-            itemObj.subtitle = sub;
-            itemObj.accent = pickedAccent;
-            itemObj.icon = Object.assign({}, pickedIcon);
-            if (itemObj.type !== 'folder') {
-              itemObj.url = url;
+            var existing = findItemWithParent(links, editId);
+            if (!existing) {
+              setBtnBusy('submitLinkBtn', false, 'Menyimpan...', idleLabel);
+              showToast('Data tidak ditemukan', true);
+              return;
             }
-
-            if (foundMeta.parentId !== targetParentId) {
-              var destList = links;
-              if (targetParentId) {
-                var destMeta = findItemWithParent(links, targetParentId);
-                if (destMeta && destMeta.item.type === 'folder') {
-                  if (!Array.isArray(destMeta.item.items)) destMeta.item.items = [];
-                  destList = destMeta.item.items;
-                }
-              }
-              foundMeta.parentList.splice(foundMeta.index, 1);
-              destList.push(itemObj);
-            }
-          } else {
-            isNewItem = true;
-            savedItemId = (isFolder ? 'folder-' : 'link-') + Date.now();
-            var newItem = isFolder
+            var updated = isFolder
               ? {
-                  id: savedItemId,
+                  id: existing.item.id,
                   type: 'folder',
                   title: title,
-                  subtitle: sub,
+                  subtitle: subtitle,
+                  accent: pickedAccent,
+                  icon: Object.assign({}, pickedIcon),
+                  items: Array.isArray(existing.item.items) ? existing.item.items : [],
+                }
+              : {
+                  id: existing.item.id,
+                  type: 'link',
+                  title: title,
+                  url: url,
+                  subtitle: subtitle,
+                  accent: pickedAccent,
+                  icon: Object.assign({}, pickedIcon),
+                };
+
+            if (existing.parentId === targetParentId) {
+              existing.parentList[existing.index] = updated;
+            } else {
+              existing.parentList.splice(existing.index, 1);
+              getTargetArray(targetParentId).push(updated);
+            }
+          } else {
+            var newEntry = isFolder
+              ? {
+                  id: targetId,
+                  type: 'folder',
+                  title: title,
+                  subtitle: subtitle,
                   accent: pickedAccent,
                   icon: Object.assign({}, pickedIcon),
                   items: [],
                 }
               : {
-                  id: savedItemId,
+                  id: targetId,
                   type: 'link',
                   title: title,
-                  subtitle: sub,
                   url: url,
+                  subtitle: subtitle,
                   accent: pickedAccent,
                   icon: Object.assign({}, pickedIcon),
                 };
-
-            var insertList = links;
-            if (targetParentId) {
-              var targetFolderMeta = findItemWithParent(links, targetParentId);
-              if (targetFolderMeta && targetFolderMeta.item.type === 'folder') {
-                if (!Array.isArray(targetFolderMeta.item.items)) targetFolderMeta.item.items = [];
-                insertList = targetFolderMeta.item.items;
-              }
-            }
-            insertList.push(newItem);
+            getTargetArray(targetParentId).push(newEntry);
           }
 
-          cancelPendingReorder();
-
-          if (targetParentId) {
-            var targetTrail = findPathIdsToItem(links, targetParentId);
-            if (targetTrail) folderStack = targetTrail;
-          } else if (isNewItem) {
-            folderStack = [];
-          }
           if (searchQ) clearSearchInput();
 
-          setBtnBusy('submitLinkBtn', true, 'Menyimpan...', isFolder ? 'Simpan Folder' : 'Simpan Link');
-          closeLinkModal();
-          renderLinks(isNewItem ? savedItemId : null);
+          if (targetParentId) {
+            var pathToParent = findPathIdsToItem(links, targetParentId);
+            if (pathToParent) folderStack = pathToParent;
+          } else {
+            folderStack = [];
+          }
 
-          var okText = editId
-            ? (isFolder ? 'Folder diperbarui!' : 'Tautan diperbarui!')
-            : (isFolder ? 'Folder baru ditambahkan!' : 'Tautan baru ditambahkan!');
+          var okMsg = editId
+            ? (isFolder ? 'Folder berhasil diperbarui di semua perangkat!' : 'Tautan berhasil diperbarui di semua perangkat!')
+            : (isFolder ? 'Folder baru berhasil dibuat & disinkronkan!' : 'Tautan baru berhasil disimpan & disinkronkan!');
 
-          saveLinksToCloud(okText).then(function (ok) {
-            if (!ok) { links = snapshot; renderLinks(); }
-          });
+          saveLinksToCloud(okMsg)
+            .then(function (ok) {
+              setBtnBusy('submitLinkBtn', false, 'Menyimpan...', idleLabel);
+              if (ok) { closeLinkModal(); renderLinks(targetId); }
+              else { links = backup; renderLinks(); }
+            })
+            .catch(function () {
+              setBtnBusy('submitLinkBtn', false, 'Menyimpan...', idleLabel);
+              links = backup;
+              renderLinks();
+              showToast('Terjadi kesalahan saat menyimpan', true);
+            });
         });
 
-        $('toggleEditModeBtn').addEventListener('click', function () {
-          editMode ? toggleEditMode(true) : requireAdmin(function () { toggleEditMode(false); });
-        });
-        $('finishEditModeBtn').addEventListener('click', function () { toggleEditMode(true); });
-
+        // Aksi pada kartu tautan & folder
         $('linksContainer').addEventListener('click', function (e) {
           var b = e.target.closest('button[data-action]');
           if (!b) return;
-          var act = b.dataset.action;
-          var id = b.dataset.id;
-          var idx = Number(b.dataset.index);
+          var act = b.dataset.action, id = b.dataset.id, idx = Number(b.dataset.index);
 
           if (act === 'open-folder') {
             openFolderById(id);
-          } else if (act === 'copy') {
-            var foundCopy = findItemWithParent(links, id);
-            if (foundCopy && foundCopy.item.url) copyText(normalizeUrl(foundCopy.item.url), 'Link berhasil disalin!');
-          } else if (act === 'move-up') {
-            moveLink(idx, -1);
-          } else if (act === 'move-down') {
-            moveLink(idx, 1);
-          } else if (act === 'move-top') {
-            moveLinkToTop(idx);
           } else if (act === 'quick-add-in-folder') {
             requireAdmin(function () {
               openFolderById(id);
               openLinkForm(null, 'link', id);
             });
+          } else if (act === 'copy') {
+            var found = findItemWithParent(links, id);
+            if (found && found.item.url) copyText(found.item.url, 'Link ' + found.item.title + ' disalin!');
+          } else if (act === 'move-up') {
+            requireAdmin(function () { moveLink(idx, -1); });
+          } else if (act === 'move-down') {
+            requireAdmin(function () { moveLink(idx, 1); });
           } else if (act === 'edit') {
-            var foundEdit = findItemWithParent(links, id);
-            if (foundEdit) requireAdmin(function () { openLinkForm(foundEdit.item); });
-          } else if (act === 'delete') {
-            var foundDel = findItemWithParent(links, id);
-            if (!foundDel) return;
-            var target = foundDel.item;
-            var isFolderDel = target.type === 'folder';
-            var stDel = isFolderDel ? getFolderStats(target) : null;
-            var delTitle = isFolderDel ? 'Hapus Folder' : 'Hapus Tautan';
-            var delMsg = isFolderDel
-              ? ('Hapus folder "' + target.title + '"' + (stDel.direct > 0 ? (' beserta ' + stDel.direct + ' item di dalamnya') : '') + ' dari semua perangkat?')
-              : ('Hapus "' + target.title + '" dari semua perangkat?');
-
             requireAdmin(function () {
-              askConfirm(delTitle, delMsg, function () {
-                cancelPendingReorder();
-                var snap = cloneData(links);
-                foundDel.parentList.splice(foundDel.index, 1);
-                renderLinks(null, true);
-                saveLinksToCloud(isFolderDel ? 'Folder dihapus!' : 'Tautan dihapus!').then(function (ok) {
-                  if (!ok) { links = snap; renderLinks(); }
+              var found = findItemWithParent(links, id);
+              if (found) openLinkForm(found.item);
+            });
+          } else if (act === 'delete') {
+            requireAdmin(function () {
+              var found = findItemWithParent(links, id);
+              if (!found) return;
+              var it = found.item;
+              var isF = it.type === 'folder';
+              var st = isF ? getFolderStats(it) : null;
+              var confirmTitle = isF ? 'Hapus Folder?' : 'Hapus Tautan?';
+              var confirmMsg = isF
+                ? ('Folder "' + it.title + '"' + (st.direct > 0 ? (' beserta ' + st.direct + ' item di dalamnya') : '') + ' akan dihapus dari portal semua staf.')
+                : ('Tautan "' + it.title + '" akan dihapus dari portal semua staf.');
+
+              askConfirm(confirmTitle, confirmMsg, function () {
+                var backup = cloneData(links);
+                found.parentList.splice(found.index, 1);
+                renderLinks();
+                saveLinksToCloud(isF ? 'Folder berhasil dihapus!' : 'Tautan berhasil dihapus!').then(function (ok) {
+                  if (!ok) { links = backup; renderLinks(); }
                 });
               });
             });
           }
         });
 
-        // Pencarian
+        // Pencarian & Edit Mode
         $('searchInput').addEventListener('input', function (e) {
           searchQ = e.target.value;
-          var hasVal = Boolean(searchQ.trim());
-          $('clearSearchBtn').classList.toggle('hidden', !hasVal);
-          $('clearSearchBtn').classList.toggle('flex', hasVal);
-          renderLinks(null, true);
+          $('clearSearchBtn').classList.toggle('hidden', !searchQ);
+          $('clearSearchBtn').classList.toggle('flex', Boolean(searchQ));
+          renderLinks();
         });
         $('clearSearchBtn').addEventListener('click', function () {
           clearSearchInput();
-          renderLinks(null, true);
-          $('searchInput').focus();
+          renderLinks();
+        });
+        $('toggleEditModeBtn').addEventListener('click', function () {
+          editMode ? toggleEditMode(true) : requireAdmin(function () { toggleEditMode(false); });
+        });
+        $('finishEditModeBtn').addEventListener('click', function () { toggleEditMode(true); });
+
+        // Share & QR Modal
+        $('sharePortalBtn').addEventListener('click', function () {
+          if (navigator.share) {
+            navigator.share({ title: 'Portal Digital IGD', text: 'Akses cepat operasional & dokumen IGD.', url: PORTAL_URL })
+              .catch(function (err) { if (!err || err.name !== 'AbortError') copyText(PORTAL_URL, 'Link Portal IGD berhasil disalin!'); });
+          } else {
+            copyText(PORTAL_URL, 'Link Portal IGD berhasil disalin!');
+          }
         });
 
-        // Tema & Transparansi Kaca
+        var renderQR = function (url) {
+          var box = $('qrContainer');
+          box.innerHTML = '';
+          try {
+            if (typeof QRCode !== 'undefined') {
+              new QRCode(box, { text: url, width: 184, height: 184, colorDark: '#0f172a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+            } else if (navigator.onLine) {
+              box.innerHTML = '<img src="' + HTTPS + 'api.qrserver.com/v1/create-qr-code/?size=184x184&data=' + encodeURIComponent(url) + '" alt="QR Code" class="w-[184px] h-[184px] rounded-xl" />';
+            } else {
+              box.innerHTML = '<p class="text-xs text-slate-500 text-center">QR Code tidak tersedia offline.</p>';
+            }
+          } catch (e) { box.innerHTML = '<p class="text-xs text-rose-500">Gagal membuat QR Code.</p>'; }
+        };
+
+        $('openQrModalBtn').addEventListener('click', function () {
+          var opts = [{ label: 'Portal Digital IGD (Halaman Ini)', url: PORTAL_URL }].concat(collectAllDirectLinks(links, ''));
+          $('qrTargetSelect').innerHTML = opts.map(function (o) { return '<option value="' + esc(o.url) + '">' + esc(o.label) + '</option>'; }).join('');
+          renderQR(opts[0].url);
+          toggleModal('qrModal', true);
+        });
+        $('closeQrModalBtn').addEventListener('click', function () { toggleModal('qrModal', false); });
+        $('qrModal').addEventListener('click', function (e) { if (e.target.id === 'qrModal') toggleModal('qrModal', false); });
+        $('qrTargetSelect').addEventListener('change', function (e) { renderQR(e.target.value); });
+        $('copyQrUrlBtn').addEventListener('click', function () { copyText($('qrTargetSelect').value, 'Link QR berhasil disalin!'); });
+        $('downloadQrBtn').addEventListener('click', function () {
+          var c = $('qrContainer').querySelector('canvas'), im = $('qrContainer').querySelector('img');
+          var src = c ? c.toDataURL('image/png') : (im && im.src ? im.src : '');
+          if (!src) { showToast('QR Code belum siap diunduh', true); return; }
+          var a = document.createElement('a'); a.href = src; a.download = 'qr-portal-igd.png';
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          showToast('QR Code diunduh!');
+        });
+
+        // Konfirmasi & Escape
+        $('confirmCancelBtn').addEventListener('click', function () { toggleModal('confirmModal', false); onConfirmOk = null; });
+        $('confirmModal').addEventListener('click', function (e) { if (e.target.id === 'confirmModal') { toggleModal('confirmModal', false); onConfirmOk = null; } });
+        $('confirmOkBtn').addEventListener('click', function () { var fn = onConfirmOk; toggleModal('confirmModal', false); onConfirmOk = null; if (fn) fn(); });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            var anyOpen = ['linkModal', 'pinModal', 'changePinModal', 'confirmModal', 'qrModal'].some(function (id) {
+              return !$(id).classList.contains('hidden');
+            });
+            if (anyOpen) {
+              closeLinkModal(); closePinModal(); closeChangePin();
+              toggleModal('confirmModal', false); toggleModal('qrModal', false);
+            } else if (folderStack.length > 0) {
+              navigateBackFolder();
+            }
+          }
+        });
+
+        // Settings, Transparansi, Background & Backup JSON
+        $('toggleSettingsBtn').addEventListener('click', function () {
+          var hidden = $('settingsDrawer').classList.toggle('hidden');
+          $('settingsChevron').style.transform = hidden ? 'rotate(0deg)' : 'rotate(180deg)';
+        });
         $('themeToggleBtn').addEventListener('click', function () {
           app.theme = app.theme === 'dark' ? 'light' : 'dark';
-          storage.set(STORE.APP, JSON.stringify(app));
-          applyApp();
+          applyApp(); storage.set(STORE.APP, JSON.stringify(app));
         });
-        $('cardOpacitySlider').addEventListener('input', function (e) { app.cardOpacity = Number(e.target.value); storage.set(STORE.APP, JSON.stringify(app)); applyApp(); });
-        $('panelOpacitySlider').addEventListener('input', function (e) { app.panelOpacity = Number(e.target.value); storage.set(STORE.APP, JSON.stringify(app)); applyApp(); });
-        $('glassBlurSlider').addEventListener('input', function (e) { app.glassBlur = Number(e.target.value); storage.set(STORE.APP, JSON.stringify(app)); applyApp(); });
-
+        [['cardOpacitySlider', 'cardOpacity'], ['panelOpacitySlider', 'panelOpacity'], ['glassBlurSlider', 'glassBlur']].forEach(function (pair) {
+          $(pair[0]).addEventListener('input', function (e) {
+            app[pair[1]] = Number(e.target.value);
+            applyApp(); storage.set(STORE.APP, JSON.stringify(app));
+          });
+        });
         document.querySelectorAll('.preset-btn').forEach(function (b) {
           b.addEventListener('click', function () {
-            var p = PRESETS[b.dataset.preset];
-            if (p) { Object.assign(app, p); storage.set(STORE.APP, JSON.stringify(app)); applyApp(); }
+            var p = PRESETS[this.dataset.preset];
+            if (!p) return;
+            Object.assign(app, p);
+            applyApp(); storage.set(STORE.APP, JSON.stringify(app));
+            showToast('Preset "' + this.textContent.trim() + '" diterapkan');
           });
         });
         $('resetAppearanceBtn').addEventListener('click', function () {
-          app = Object.assign({}, DEFAULT_APP);
-          storage.set(STORE.APP, JSON.stringify(app));
-          applyApp();
-          showToast('Tampilan dikembalikan ke bawaan!');
+          app = Object.assign({}, DEFAULT_APP); storage.del(STORE.APP); applyApp();
+          showToast('Tampilan dikembalikan ke default');
         });
-
-        // Background & Global Appearance
         $('uploadBgBtn').addEventListener('click', function () { $('bgFileInput').click(); });
-        $('bgFileInput').addEventListener('change', function (e) {
-          var f = e.target.files && e.target.files[0];
-          if (f && f.type.indexOf('image/') === 0) compressBgFile(f);
-          e.target.value = '';
-        });
+        $('bgFileInput').addEventListener('change', function (e) { if (e.target.files[0]) compressBgFile(e.target.files[0]); e.target.value = ''; });
         $('resetBgBtn').addEventListener('click', function () { resetVectorBg(true); });
 
         $('saveGlobalAppearanceBtn').addEventListener('click', function () {
           requireAdmin(function () {
-            if (!hasBackend()) { showToast('Tampilan disimpan di perangkat ini'); return; }
-            setBtnBusy('saveGlobalAppearanceBtn', true, 'Menerapkan ke Semua...', 'Terapkan Tampilan & Background ke Semua Perangkat');
+            if (!hasBackend()) { showToast('Tampilan tersimpan secara lokal (hubungkan server agar global)'); return; }
             setSyncUI('syncing');
             callServer('saveGlobalAppearance', adminPin, JSON.stringify(app), customBg)
               .then(function (res) {
-                setBtnBusy('saveGlobalAppearanceBtn', false, 'Menerapkan ke Semua...', 'Terapkan Tampilan & Background ke Semua Perangkat');
-                if (res && res.ok) { setSyncUI('online'); showToast('Tampilan & Background berhasil diterapkan ke semua HP!'); }
-                else { setSyncUI('error'); showToast((res && res.message) || 'Gagal menerapkan tampilan global', true); }
+                if (res && res.ok) {
+                  if (res.updatedAt) {
+                    lastServerUpdatedAt = String(res.updatedAt);
+                    storage.set(STORE.LAST_SYNC_AT, lastServerUpdatedAt);
+                  }
+                  setSyncUI('online');
+                  showToast('Tampilan & Background diterapkan ke semua perangkat!');
+                } else {
+                  setSyncUI('error');
+                  showToast((res && res.message) || 'Gagal menyimpan tampilan global', true);
+                }
               })
-              .catch(function (err) {
-                setBtnBusy('saveGlobalAppearanceBtn', false, 'Menerapkan ke Semua...', 'Terapkan Tampilan & Background ke Semua Perangkat');
-                setSyncUI('error');
-                showToast((err && err.message) || 'Koneksi ke server gagal', true);
-              });
+              .catch(function (err) { setSyncUI('error'); showToast((err && err.message) || 'Gagal terhubung ke server', true); });
           });
         });
 
-        // Bagikan & QR Code (Menggunakan PORTAL_URL yang sudah bebas bug /u/3/)
-        var renderQr = function (url) {
-          var box = $('qrContainer');
-          box.innerHTML = '';
-          if (typeof QRCode !== 'undefined') new QRCode(box, { text: url, width: 180, height: 180, colorDark: '#0f172a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
-        };
-
-        $('sharePortalBtn').addEventListener('click', function () {
-          var shareUrl = normalizeGasUrl(PORTAL_URL);
-          if (navigator.share) navigator.share({ title: 'Portal Digital IGD', text: 'Akses cepat operasional, pelaporan & dokumen IGD:', url: shareUrl }).catch(function () {});
-          else copyText(shareUrl, 'Link Portal (anti multi-akun) disalin!');
-        });
-
-        $('openQrModalBtn').addEventListener('click', function () {
-          var sel = $('qrTargetSelect');
-          var safePortal = normalizeGasUrl(PORTAL_URL);
-          var allDirectLinks = collectAllDirectLinks(links, '');
-          sel.innerHTML = '<option value="' + esc(safePortal) + '">🌐 Halaman Utama Portal Digital IGD</option>' +
-            allDirectLinks.map(function (l) { return '<option value="' + esc(l.url) + '">' + esc(l.label) + '</option>'; }).join('');
-          renderQr(sel.value);
-          toggleModal('qrModal', true);
-        });
-        $('qrTargetSelect').addEventListener('change', function (e) { renderQr(e.target.value); });
-        $('copyQrUrlBtn').addEventListener('click', function () { copyText($('qrTargetSelect').value, 'Link QR berhasil disalin!'); });
-        $('downloadQrBtn').addEventListener('click', function () {
-          var c = $('qrContainer').querySelector('canvas');
-          var img = $('qrContainer').querySelector('img');
-          var src = c ? c.toDataURL('image/png') : (img ? img.src : '');
-          if (!src) return;
-          var a = document.createElement('a'); a.href = src; a.download = 'QR-Portal-IGD.png';
-          document.body.appendChild(a); a.click(); document.body.removeChild(a);
-          showToast('QR Code diunduh!');
-        });
-        $('closeQrModalBtn').addEventListener('click', function () { toggleModal('qrModal', false); });
-        $('qrModal').addEventListener('click', function (e) { if (e.target.id === 'qrModal') toggleModal('qrModal', false); });
-
-        // Settings Drawer, Backup, Restore & Reset
-        $('toggleSettingsBtn').addEventListener('click', function () {
-          var hidden = $('settingsDrawer').classList.toggle('hidden');
-          $('settingsChevron').classList.toggle('rotate-180', !hidden);
-        });
-
         $('exportJsonBtn').addEventListener('click', function () {
-          var blob = new Blob([JSON.stringify({ app: 'Portal Digital IGD', version: 6.1, exportedAt: new Date().toISOString(), links: links }, null, 2)], { type: 'application/json' });
-          var u = URL.createObjectURL(blob);
-          var a = document.createElement('a'); a.href = u; a.download = 'backup-portal-igd-' + new Date().toISOString().slice(0, 10) + '.json';
-          document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(u);
-          showToast('File backup JSON berhasil diunduh!');
+          var blob = new Blob([JSON.stringify({ version: 6, exportedAt: new Date().toISOString(), appearance: app, links: links }, null, 2)], { type: 'application/json' });
+          var u = URL.createObjectURL(blob), a = document.createElement('a');
+          a.href = u; a.download = 'portal-igd-backup.json';
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          URL.revokeObjectURL(u);
+          showToast('Backup JSON berhasil diekspor!');
         });
 
         $('importJsonBtn').addEventListener('click', function () { requireAdmin(function () { $('importFileInput').click(); }); });
         $('importFileInput').addEventListener('change', function (e) {
-          var f = e.target.files && e.target.files[0];
-          if (!f) return;
+          var file = e.target.files[0]; if (!file) return;
           var r = new FileReader();
           r.onload = function (ev) {
             try {
               var parsed = JSON.parse(ev.target.result);
-              var raw = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.links) ? parsed.links : null);
-              if (!raw) throw new Error();
-              var cleaned = normalizeItemsTree(raw, 0);
-              if (!cleaned.length) throw new Error();
-              cancelPendingReorder();
-              var snap = cloneData(links);
-              links = cleaned;
+              var imported = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.links) ? parsed.links : null);
+              if (!imported || !imported.length) throw new Error();
+              if (parsed.appearance) { app = normalizeApp(parsed.appearance); applyApp(); storage.set(STORE.APP, JSON.stringify(app)); }
+              links = normalizeItemsTree(imported, 0);
               folderStack = [];
               renderLinks();
-              saveLinksToCloud('Backup JSON dipulihkan ke semua perangkat!').then(function (ok) {
-                if (!ok) { links = snap; renderLinks(); }
-              });
-            } catch (err) { showToast('Format file JSON tidak valid', true); }
+              saveLinksToCloud('Backup JSON berhasil diimpor & disinkronkan!');
+            } catch (err) { showToast('File JSON tidak valid', true); }
+            e.target.value = '';
           };
-          r.readAsText(f); e.target.value = '';
+          r.readAsText(file);
         });
 
         $('resetDefaultBtn').addEventListener('click', function () {
           requireAdmin(function () {
-            askConfirm('Reset ke 4 Link Bawaan', 'Seluruh tautan & folder kustom akan diganti dengan 4 tautan standar IGD di semua perangkat.', function () {
-              cancelPendingReorder();
-              var snap = cloneData(links);
+            askConfirm('Reset Daftar Link?', 'Daftar tautan & folder seluruh perangkat akan dikembalikan ke 4 tautan awal IGD.', function () {
               links = cloneData(FALLBACK_LINKS);
               folderStack = [];
               renderLinks();
-              saveLinksToCloud('Daftar tautan direset ke bawaan IGD!').then(function (ok) {
-                if (!ok) { links = snap; renderLinks(); }
-              });
+              saveLinksToCloud('Tautan dikembalikan ke default!');
             });
           });
         });
 
-        // Confirm & Escape Key
-        $('confirmCancelBtn').addEventListener('click', function () { toggleModal('confirmModal', false); onConfirmOk = null; });
-        $('confirmOkBtn').addEventListener('click', function () { toggleModal('confirmModal', false); if (typeof onConfirmOk === 'function') onConfirmOk(); onConfirmOk = null; });
-        $('confirmModal').addEventListener('click', function (e) { if (e.target.id === 'confirmModal') { toggleModal('confirmModal', false); onConfirmOk = null; } });
-
-        document.addEventListener('keydown', function (e) {
-          if (e.key === 'Escape') {
-            closeLinkModal();
-            toggleModal('qrModal', false);
-            toggleModal('confirmModal', false);
-            closePinModal();
-            closeChangePin();
-          }
-        });
+        // Tarik data terbaru dari Google Apps Script saat pertama kali dimuat di Vercel
+        if (hasBackend() && !INIT_DATA) {
+          syncFromCloud(false, false);
+        }
       };
 
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
