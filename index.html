@@ -57,9 +57,7 @@
       border-color: rgba(56, 189, 248, 0.48);
       box-shadow: 0 14px 30px -10px rgba(6, 182, 212, 0.25), inset 0 1px 0 0 rgba(255, 255, 255, 0.22);
     }
-    .glass-folder-card {
-      position: relative;
-    }
+    .glass-folder-card { position: relative; }
     .glass-folder-card::after {
       content: '';
       position: absolute;
@@ -134,7 +132,7 @@
 
 <body class="min-h-screen font-sans antialiased text-slate-900 dark:text-slate-100 relative overflow-x-hidden selection:bg-teal-400/30">
 
-  <!-- DATA BOOTSTRAP DARI SERVER (Otomatis terisi saat dibuka di Google Apps Script) -->
+  <!-- DATA BOOTSTRAP DARI SERVER -->
   <textarea id="gas-bootstrap" class="hidden" aria-hidden="true" readonly><?= bootstrapJson ?></textarea>
 
   <!-- BACKGROUND LAYER -->
@@ -226,17 +224,6 @@
               </svg>
               <span id="themeLabel">Terang</span>
             </button>
-          </div>
-        </div>
-
-        <!-- Peringatan Jika Belum Terhubung ke Server GAS -->
-        <div id="localOnlyBanner" class="hidden mb-4 p-3 rounded-2xl bg-amber-500/20 backdrop-blur-md border border-amber-400/45 text-amber-100 text-[11px] leading-relaxed">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <p class="font-extrabold text-amber-200">Server Sinkronisasi Belum Terhubung</p>
-              <p class="mt-0.5 text-amber-100/90">Perubahan saat ini hanya tersimpan di perangkat ini. Hubungkan URL Web App Google Apps Script (<code class="px-1 py-0.5 rounded bg-black/30">/exec</code>) agar sinkron ke semua HP.</p>
-            </div>
-            <button id="openServerSetupBtn" type="button" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-[10px] hover:bg-amber-300 cursor-pointer">Hubungkan</button>
           </div>
         </div>
 
@@ -337,7 +324,7 @@
         </div>
       </div>
 
-      <!-- FOOTER & PENGATURAN -->
+      <!-- FOOTER & PENGATURAN (TERPROTEKSI PIN ADMIN) -->
       <footer class="mt-7 pt-5 border-t border-white/15">
         <div class="grid grid-cols-2 gap-2.5 mb-4">
           <button id="sharePortalBtn" type="button" class="glass-control flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-2xl text-slate-800 dark:text-slate-100 text-xs font-bold active:scale-95 cursor-pointer">
@@ -359,23 +346,6 @@
           </button>
 
           <div id="settingsDrawer" class="hidden mt-3 p-4 rounded-2xl bg-slate-950/85 backdrop-blur-xl border border-white/15 text-left space-y-4 shadow-xl">
-            <!-- Koneksi Server Cloud (Untuk Vercel / Hosting Eksternal) -->
-            <div class="space-y-2">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-300">Server Sinkronisasi Cloud</span>
-                <span id="serverConnBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">Belum Terhubung</span>
-              </div>
-              <p class="text-[10px] text-slate-300/85 leading-relaxed">
-                Tempel URL Web App Google Apps Script (<code class="text-cyan-200">https://script.google.com/macros/s/.../exec</code>) agar semua perangkat di Vercel sinkron otomatis.
-              </p>
-              <div class="flex items-center gap-1.5">
-                <input id="inputGasServerUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-2.5 py-2 rounded-xl bg-white/10 border border-white/15 text-[11px] font-medium text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-400" />
-                <button id="saveGasServerUrlBtn" type="button" class="shrink-0 px-3 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-[11px] font-extrabold cursor-pointer">Simpan</button>
-              </div>
-            </div>
-
-            <hr class="border-white/10" />
-
             <div class="space-y-3">
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-300">Transparansi Menu &amp; Kaca</span>
@@ -459,7 +429,6 @@
       <form id="linkForm" class="p-5 space-y-4 overflow-y-auto custom-scroll flex-1">
         <input type="hidden" id="editLinkId" value="" />
 
-        <!-- Pilihan Tipe Item (Link vs Folder) -->
         <div id="itemTypeToggleWrap">
           <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Tipe Menu</span>
           <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80">
@@ -614,7 +583,7 @@
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" /></svg>
       </div>
       <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Akses Admin IGD</h3>
-      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">Masukkan PIN Admin untuk mengelola data portal secara global.</p>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">Masukkan PIN Admin untuk membuka pengaturan &amp; mengelola data portal.</p>
       <form id="pinForm" class="space-y-3">
         <input id="inputAdminPin" type="password" inputmode="numeric" autocomplete="off" required placeholder="Masukkan PIN Admin" class="w-full text-center tracking-widest rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
         <p id="pinErrorMsg" class="hidden text-[11px] font-semibold text-rose-500"></p>
@@ -678,7 +647,7 @@
       'use strict';
 
       /* =======================================================================
-       * KONFIGURASI SERVER GOOGLE APPS SCRIPT (SUDAH TERHUBUNG OTOMATIS)
+       * KONFIGURASI SERVER GOOGLE APPS SCRIPT (TERHUBUNG OTOMATIS)
        * ======================================================================= */
       var DEFAULT_GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw66BjO5dQdU_vXopArZIsOV3mEJr4GIrEk3DrkghHock88kwRqOZpt_68EjWASmHk/exec';
 
@@ -693,7 +662,6 @@
         BG: 'portal_igd_custom_bg_v4',
         PIN_SESSION: 'portal_igd_admin_pin_session_v4',
         PIN_LOCAL: 'portal_igd_local_pin_v4',
-        GAS_URL: 'portal_igd_gas_url_v1',
         LAST_SYNC_AT: 'portal_igd_last_sync_at_v1',
       };
 
@@ -703,7 +671,7 @@
         del: function (k, sess) { try { (sess ? sessionStorage : localStorage).removeItem(k); } catch (e) {} },
       };
 
-      /* 1. BOOTSTRAP & KONEKSI SERVER GAS (google.script.run + Vercel HTTP Fallback) */
+      /* 1. BOOTSTRAP & KONEKSI SERVER GAS */
       var BOOT = null;
       try {
         var bootEl = $('gas-bootstrap');
@@ -720,18 +688,10 @@
       };
 
       var getExecUrl = function () {
-        var savedUrl = String(storage.get(STORE.GAS_URL) || '').trim();
-        if (isValidGasExecUrl(savedUrl)) return savedUrl.split('?')[0];
-
-        var cfgUrl = String(DEFAULT_GAS_WEB_APP_URL || '').trim();
-        if (isValidGasExecUrl(cfgUrl)) return cfgUrl.split('?')[0];
-
+        if (isValidGasExecUrl(DEFAULT_GAS_WEB_APP_URL)) return DEFAULT_GAS_WEB_APP_URL.split('?')[0];
         try {
-          if (document.referrer && isValidGasExecUrl(document.referrer)) {
-            return document.referrer.split('?')[0];
-          }
+          if (document.referrer && isValidGasExecUrl(document.referrer)) return document.referrer.split('?')[0];
         } catch (e) {}
-
         return isValidGasExecUrl(SERVER_URL) ? SERVER_URL.split('?')[0] : '';
       };
 
@@ -750,14 +710,14 @@
       var parseGasJsonResponse = function (txt) {
         var trimmed = String(txt || '').trim();
         if (trimmed.charAt(0) !== '{') {
-          throw new Error('Respons server bukan JSON. Pastikan akses Web App GAS diatur ke "Siapa saja (Anyone)".');
+          throw new Error('Respons server tidak valid. Pastikan akses Web App GAS diatur ke "Anyone".');
         }
         return JSON.parse(trimmed);
       };
 
       var callHttpEndpoint = function (action, args) {
         var url = getExecUrl();
-        if (!url) return Promise.reject(new Error('URL server Google Apps Script belum diatur.'));
+        if (!url) return Promise.reject(new Error('URL server tidak tersedia.'));
 
         var postReq = fetch(url, {
           method: 'POST',
@@ -765,69 +725,40 @@
           body: JSON.stringify({ action: action, args: args }),
           redirect: 'follow',
         })
-          .then(function (r) {
-            if (!r.ok) throw new Error('HTTP ' + r.status);
-            return r.text();
-          })
+          .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
           .then(parseGasJsonResponse);
 
-        // Untuk pembacaan data (getPortalData), sediakan fallback GET jika POST terhambat jaringan
         if (action === 'getPortalData') {
           return postReq.catch(function () {
-            return fetch(url + '?action=getPortalData&_ts=' + Date.now(), {
-              method: 'GET',
-              redirect: 'follow',
-            })
-              .then(function (r) {
-                if (!r.ok) throw new Error('HTTP ' + r.status);
-                return r.text();
-              })
+            return fetch(url + '?action=getPortalData&_ts=' + Date.now(), { method: 'GET', redirect: 'follow' })
+              .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
               .then(parseGasJsonResponse);
           });
         }
-
         return postReq;
       };
 
       var callServer = function (action, a1, a2, a3) {
-        if (!hasBackend()) return Promise.reject(new Error('Server Google Apps Script belum dihubungkan'));
+        if (!hasBackend()) return Promise.reject(new Error('Server tidak terhubung'));
         var args = [a1, a2, a3];
-
-        // Jika berjalan di Vercel / browser eksternal, langsung gunakan HTTP endpoint GAS
-        if (!hasGasRpc()) {
-          return callHttpEndpoint(action, args);
-        }
+        if (!hasGasRpc()) return callHttpEndpoint(action, args);
 
         return new Promise(function (resolve, reject) {
-          var settled = false;
-          var fbStarted = false;
-
+          var settled = false, fbStarted = false;
           var finish = function (res) {
             if (settled) return;
-            settled = true;
-            clearTimeout(fbTimer);
-            clearTimeout(hardTimer);
-            resolve(res);
+            settled = true; clearTimeout(fbTimer); clearTimeout(hardTimer); resolve(res);
           };
-
           var fail = function (msg) {
             if (settled) return;
-            settled = true;
-            clearTimeout(fbTimer);
-            clearTimeout(hardTimer);
+            settled = true; clearTimeout(fbTimer); clearTimeout(hardTimer);
             reject(new Error(msg || 'Waktu koneksi ke server habis. Silakan coba lagi.'));
           };
-
           var startFallback = function (reason) {
             if (settled || fbStarted) return;
             fbStarted = true;
-            if (!getExecUrl()) {
-              fail(reason);
-              return;
-            }
-            callHttpEndpoint(action, args).then(finish).catch(function (err) {
-              fail((err && err.message) || reason);
-            });
+            if (!getExecUrl()) { fail(reason); return; }
+            callHttpEndpoint(action, args).then(finish).catch(function (err) { fail((err && err.message) || reason); });
           };
 
           var fbTimer = setTimeout(function () { startFallback('Waktu koneksi ke server habis. Silakan coba lagi.'); }, 2500);
@@ -896,8 +827,7 @@
       };
 
       var svgWrap = function (key) {
-        var inner = ICON_PATHS[key] || ICON_PATHS.link;
-        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>';
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (ICON_PATHS[key] || ICON_PATHS.link) + '</svg>';
       };
 
       var KEYWORD_RULES = [
@@ -933,54 +863,14 @@
       ];
 
       var ICON_SOURCES = [
-        {
-          id: 'all',
-          label: '✨ Semua Unik',
-          prefixes: 'fluent-color,fluent-emoji-flat,streamline-plump-color,streamline-color,flat-color-icons,healthicons,line-md,solar,lucide,hugeicons,mingcute,ph,mdi',
-          defaultTerm: 'medical',
-        },
-        {
-          id: 'color',
-          label: '🎨 3D & Warna',
-          prefixes: 'fluent-emoji,fluent-emoji-flat,fluent-color,flat-color-icons,streamline-color,streamline-plump-color,streamline-kameleon-color,streamline-stickies-color,icon-park,noto,twemoji,openmoji',
-          defaultTerm: 'folder',
-        },
-        {
-          id: 'unique',
-          label: '⚡ Animasi & Unik',
-          prefixes: 'line-md,streamline-freehand-color,streamline-stickies-color,streamline-cyber-color,game-icons,pixelarticons,pepicons-pop,duo-icons,icon-park-twotone,meteocons',
-          defaultTerm: 'pulse',
-        },
-        {
-          id: 'medical',
-          label: '🏥 Medis & IGD',
-          prefixes: 'healthicons,medical-icon,covid,fluent-color,flat-color-icons,mdi,solar,tabler,ph,fa6-solid',
-          defaultTerm: 'hospital',
-        },
-        {
-          id: 'modern',
-          label: '💎 Modern',
-          prefixes: 'lucide,hugeicons,solar,ph,mingcute,tabler,ri,heroicons,mynaui,iconamoon,mage',
-          defaultTerm: 'dashboard',
-        },
-        {
-          id: 'brand',
-          label: '🚀 Logo App',
-          prefixes: 'logos,skill-icons,vscode-icons,devicon,simple-icons',
-          defaultTerm: 'google',
-        },
-        {
-          id: 'global',
-          label: '🌍 200+ Pack',
-          prefixes: '',
-          defaultTerm: 'hospital',
-        },
-        {
-          id: 'custom',
-          label: '😀 Emoji / URL',
-          prefixes: '',
-          defaultTerm: '',
-        },
+        { id: 'all', label: '✨ Semua Unik', prefixes: 'fluent-color,fluent-emoji-flat,streamline-plump-color,streamline-color,flat-color-icons,healthicons,line-md,solar,lucide,hugeicons,mingcute,ph,mdi', defaultTerm: 'medical' },
+        { id: 'color', label: '🎨 3D & Warna', prefixes: 'fluent-emoji,fluent-emoji-flat,fluent-color,flat-color-icons,streamline-color,streamline-plump-color,streamline-kameleon-color,streamline-stickies-color,icon-park,noto,twemoji,openmoji', defaultTerm: 'folder' },
+        { id: 'unique', label: '⚡ Animasi & Unik', prefixes: 'line-md,streamline-freehand-color,streamline-stickies-color,streamline-cyber-color,game-icons,pixelarticons,pepicons-pop,duo-icons,icon-park-twotone,meteocons', defaultTerm: 'pulse' },
+        { id: 'medical', label: '🏥 Medis & IGD', prefixes: 'healthicons,medical-icon,covid,fluent-color,flat-color-icons,mdi,solar,tabler,ph,fa6-solid', defaultTerm: 'hospital' },
+        { id: 'modern', label: '💎 Modern', prefixes: 'lucide,hugeicons,solar,ph,mingcute,tabler,ri,heroicons,mynaui,iconamoon,mage', defaultTerm: 'dashboard' },
+        { id: 'brand', label: '🚀 Logo App', prefixes: 'logos,skill-icons,vscode-icons,devicon,simple-icons', defaultTerm: 'google' },
+        { id: 'global', label: '🌍 200+ Pack', prefixes: '', defaultTerm: 'hospital' },
+        { id: 'custom', label: '😀 Emoji / URL', prefixes: '', defaultTerm: '' },
       ];
 
       var COLOR_ICON_PREFIXES = {
@@ -992,14 +882,10 @@
       };
 
       var ICON_QUICK_TAGS = [
-        { label: '🏥 Medis', q: 'medical' },
-        { label: '📁 Folder', q: 'folder' },
-        { label: '📅 Jadwal', q: 'calendar' },
-        { label: '📋 Laporan', q: 'clipboard' },
-        { label: '💊 Obat', q: 'medicine' },
-        { label: '🚑 Darurat', q: 'ambulance' },
-        { label: '📄 Dokumen', q: 'document' },
-        { label: '💬 Chat', q: 'message' },
+        { label: '🏥 Medis', q: 'medical' }, { label: '📁 Folder', q: 'folder' },
+        { label: '📅 Jadwal', q: 'calendar' }, { label: '📋 Laporan', q: 'clipboard' },
+        { label: '💊 Obat', q: 'medicine' }, { label: '🚑 Darurat', q: 'ambulance' },
+        { label: '📄 Dokumen', q: 'document' }, { label: '💬 Chat', q: 'message' },
         { label: '📊 Grafik', q: 'chart' },
       ];
 
@@ -1056,9 +942,8 @@
           var isFolder = item.type === 'folder';
           var ic = item.icon && typeof item.icon === 'object' ? item.icon : {};
           var allowedTypes = ['local', 'iconify', 'favicon', 'url', 'emoji'];
-          var iconType = allowedTypes.indexOf(ic.type) !== -1 ? ic.type : 'local';
           var icon = {
-            type: iconType,
+            type: allowedTypes.indexOf(ic.type) !== -1 ? ic.type : 'local',
             value: String(ic.value || (isFolder ? 'folder' : 'link')),
             fallback: String(ic.fallback || (isFolder ? 'folder' : 'link')),
           };
@@ -1091,9 +976,7 @@
       };
 
       var getActiveContext = function () {
-        var list = links;
-        var trail = [];
-        var validStack = [];
+        var list = links, trail = [], validStack = [];
         for (var i = 0; i < folderStack.length; i++) {
           var fid = folderStack[i];
           var found = list.find(function (it) { return it.type === 'folder' && it.id === fid; });
@@ -1104,22 +987,14 @@
           list = found.items;
         }
         folderStack = validStack;
-        return {
-          folder: trail.length ? trail[trail.length - 1] : null,
-          trail: trail,
-          list: list,
-          depth: trail.length,
-        };
+        return { folder: trail.length ? trail[trail.length - 1] : null, trail: trail, list: list, depth: trail.length };
       };
 
       var findItemWithParent = function (list, id, parentId, pathTitles) {
-        var pid = parentId || '';
-        var path = pathTitles || [];
+        var pid = parentId || '', path = pathTitles || [];
         for (var i = 0; i < list.length; i++) {
           var it = list[i];
-          if (it.id === id) {
-            return { item: it, parentList: list, parentId: pid, index: i, path: path };
-          }
+          if (it.id === id) return { item: it, parentList: list, parentId: pid, index: i, path: path };
           if (it.type === 'folder' && Array.isArray(it.items)) {
             var deeper = findItemWithParent(it.items, id, it.id, path.concat(it.title));
             if (deeper) return deeper;
@@ -1147,8 +1022,7 @@
         arr.forEach(function (it) {
           if (it.type === 'folder') {
             subCount += 1;
-            var child = getFolderStats(it);
-            linkCount += child.links;
+            linkCount += getFolderStats(it).links;
           } else {
             linkCount += 1;
           }
@@ -1159,17 +1033,14 @@
       var formatFolderBadge = function (folder) {
         var st = getFolderStats(folder);
         if (st.direct === 0) return 'Kosong';
-        if (st.subfolders > 0) return st.direct + ' Item';
-        return st.links + ' Link';
+        return st.subfolders > 0 ? (st.direct + ' Item') : (st.links + ' Link');
       };
 
       var getSubtreeHeight = function (item) {
         if (!item || item.type !== 'folder' || !Array.isArray(item.items) || !item.items.length) return 0;
         var maxH = 0;
         item.items.forEach(function (child) {
-          if (child.type === 'folder') {
-            maxH = Math.max(maxH, 1 + getSubtreeHeight(child));
-          }
+          if (child.type === 'folder') maxH = Math.max(maxH, 1 + getSubtreeHeight(child));
         });
         return maxH;
       };
@@ -1177,12 +1048,9 @@
       var collectFolderOptions = function (list, depth, prefix, excludeId, maxAllowedDepth) {
         var opts = [];
         list.forEach(function (it) {
-          if (it.type !== 'folder') return;
-          if (excludeId && it.id === excludeId) return;
+          if (it.type !== 'folder' || (excludeId && it.id === excludeId)) return;
           var label = (prefix ? prefix + ' › ' : '') + it.title;
-          if (depth <= maxAllowedDepth) {
-            opts.push({ id: it.id, label: label, depth: depth });
-          }
+          if (depth <= maxAllowedDepth) opts.push({ id: it.id, label: label, depth: depth });
           if (Array.isArray(it.items) && it.items.length) {
             opts = opts.concat(collectFolderOptions(it.items, depth + 1, label, excludeId, maxAllowedDepth));
           }
@@ -1194,26 +1062,19 @@
         var out = [];
         list.forEach(function (it) {
           if (it.type === 'folder') {
-            var nextPrefix = prefix ? (prefix + ' › ' + it.title) : it.title;
-            out = out.concat(collectAllDirectLinks(it.items || [], nextPrefix));
+            out = out.concat(collectAllDirectLinks(it.items || [], prefix ? (prefix + ' › ' + it.title) : it.title));
           } else {
-            out.push({
-              label: (prefix ? '📁 ' + prefix + ' › ' : '') + it.title,
-              url: it.url,
-            });
+            out.push({ label: (prefix ? '📁 ' + prefix + ' › ' : '') + it.title, url: it.url });
           }
         });
         return out;
       };
 
       var searchTree = function (list, q, pathTitles) {
-        var matches = [];
-        var path = pathTitles || [];
+        var matches = [], path = pathTitles || [];
         list.forEach(function (it) {
           var hay = (it.title + ' ' + (it.subtitle || '') + ' ' + (it.url || '')).toLowerCase();
-          if (hay.indexOf(q) !== -1) {
-            matches.push({ item: it, path: path });
-          }
+          if (hay.indexOf(q) !== -1) matches.push({ item: it, path: path });
           if (it.type === 'folder' && Array.isArray(it.items)) {
             matches = matches.concat(searchTree(it.items, q, path.concat(it.title)));
           }
@@ -1229,6 +1090,11 @@
         el.classList.toggle('flex', show);
       };
 
+      var setSettingsOpen = function (open) {
+        $('settingsDrawer').classList.toggle('hidden', !open);
+        $('settingsChevron').style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+      };
+
       var setBtnBusy = function (id, busy, busyLabel, idleLabel) {
         var btn = $(id);
         if (!btn) return;
@@ -1237,9 +1103,7 @@
       };
 
       var showToast = function (msg, isError) {
-        var toast = $('toast');
-        var box = $('toastBox');
-        var icon = $('toastIcon');
+        var toast = $('toast'), box = $('toastBox'), icon = $('toastIcon');
         $('toastMessage').textContent = msg || 'Berhasil!';
 
         if (isError) {
@@ -1293,9 +1157,7 @@
 
       /* 6. ADMIN PIN & AKSES */
       var updateLockUI = function () {
-        var btn = $('adminLockBtn');
-        var icon = $('adminLockIcon');
-        var label = $('adminLockLabel');
+        var btn = $('adminLockBtn'), icon = $('adminLockIcon'), label = $('adminLockLabel');
         if (adminPin) {
           btn.classList.add('ring-1', 'ring-emerald-400/70');
           btn.title = 'Mode Admin Aktif (Klik untuk mengunci)';
@@ -1348,6 +1210,7 @@
         adminPin = '';
         storage.del(STORE.PIN_SESSION, true);
         if (editMode) toggleEditMode(true);
+        setSettingsOpen(false);
         setBtnBusy('submitPinBtn', false, 'Memeriksa...', 'Buka Kunci');
         updateLockUI();
         showToast('Mode Admin dikunci');
@@ -1360,34 +1223,8 @@
       };
 
       /* 7. CLOUD SYNC & PERSISTENCE */
-      var updateServerConnectionUI = function () {
-        var connected = hasBackend();
-        var currentUrl = getExecUrl();
-        var banner = $('localOnlyBanner');
-        var badge = $('serverConnBadge');
-        var input = $('inputGasServerUrl');
-
-        if (banner) banner.classList.toggle('hidden', connected);
-        if (input && currentUrl && !input.value) input.value = currentUrl;
-        if (badge) {
-          if (connected) {
-            badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
-            badge.textContent = 'Terhubung';
-          } else {
-            badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300';
-            badge.textContent = 'Belum Terhubung';
-          }
-        }
-      };
-
       var setSyncUI = function (state) {
-        var ping = $('netStatusPing');
-        var dot = $('netStatusDot');
-        var text = $('netStatusText');
-        var icon = $('syncIcon');
-        var btn = $('syncRefreshBtn');
-
-        updateServerConnectionUI();
+        var ping = $('netStatusPing'), dot = $('netStatusDot'), text = $('netStatusText'), icon = $('syncIcon'), btn = $('syncRefreshBtn');
 
         if (!navigator.onLine) {
           syncing = false;
@@ -1403,7 +1240,7 @@
           dot.className = 'relative inline-flex rounded-full h-2 w-2 bg-amber-400';
           text.className = 'text-[11px] font-bold tracking-wide text-amber-700 dark:text-amber-300 uppercase';
           text.textContent = 'Mode Lokal';
-          btn.title = 'Server Google Apps Script belum dihubungkan';
+          btn.title = 'Mode penyimpanan lokal';
           icon.classList.remove('sync-spinning');
         } else if (state === 'syncing') {
           syncing = true;
@@ -1435,40 +1272,27 @@
 
       var applyRemotePortalPayload = function (res, forceApply) {
         var serverStamp = String(res.updatedAt || '');
-        var isNewer = Boolean(forceApply || !lastServerUpdatedAt || (serverStamp && serverStamp !== lastServerUpdatedAt));
-
-        if (!isNewer) return false;
+        if (!forceApply && lastServerUpdatedAt && (!serverStamp || serverStamp === lastServerUpdatedAt)) return false;
 
         if (Array.isArray(res.links)) {
           links = normalizeItemsTree(res.links, 0);
           storage.set(STORE.LINKS, JSON.stringify(links));
-          // Jangan ganggu jika user sedang mengetik di dalam modal edit
-          if ($('linkModal').classList.contains('hidden')) {
-            renderLinks();
-          }
+          if ($('linkModal').classList.contains('hidden')) renderLinks();
         }
-
         if (res.appearance && typeof res.appearance === 'object') {
           app = normalizeApp(res.appearance);
           storage.set(STORE.APP, JSON.stringify(app));
           applyApp();
         }
-
         if (typeof res.customBg === 'string') {
           customBg = res.customBg;
-          if (customBg) {
-            storage.set(STORE.BG, customBg);
-            setCustomBg(customBg);
-          } else {
-            resetVectorBg(false);
-          }
+          if (customBg) { storage.set(STORE.BG, customBg); setCustomBg(customBg); }
+          else resetVectorBg(false);
         }
-
         if (serverStamp) {
           lastServerUpdatedAt = serverStamp;
           storage.set(STORE.LAST_SYNC_AT, serverStamp);
         }
-
         return true;
       };
 
@@ -1477,16 +1301,7 @@
           if (notify) showToast('Perangkat sedang offline', true);
           return Promise.resolve(false);
         }
-
-        if (!hasBackend()) {
-          setSyncUI('local');
-          if (notify) {
-            showToast('Hubungkan URL Server Google Apps Script di Pengaturan terlebih dahulu', true);
-            $('settingsDrawer').classList.remove('hidden');
-            $('settingsChevron').style.transform = 'rotate(180deg)';
-          }
-          return Promise.resolve(false);
-        }
+        if (!hasBackend()) { setSyncUI('local'); return Promise.resolve(false); }
 
         if (!silent) setSyncUI('syncing');
         var spinWait = silent ? Promise.resolve() : new Promise(function (r) { setTimeout(r, 400); });
@@ -1497,17 +1312,13 @@
             if (res && res.ok) {
               var changed = applyRemotePortalPayload(res, Boolean(notify));
               setSyncUI('online');
-              if (notify) {
-                showToast('Data portal terbaru berhasil disinkronkan!');
-              } else if (silent && changed) {
-                showToast('Portal diperbarui otomatis dari server');
-              }
+              if (notify) showToast('Data portal terbaru berhasil disinkronkan!');
+              else if (silent && changed) showToast('Portal diperbarui otomatis dari server');
               return true;
-            } else {
-              setSyncUI('error');
-              if (notify) showToast((res && res.message) || 'Gagal memuat data server', true);
-              return false;
             }
+            setSyncUI('error');
+            if (notify) showToast((res && res.message) || 'Gagal memuat data server', true);
+            return false;
           })
           .catch(function (err) {
             setSyncUI('error');
@@ -1564,10 +1375,7 @@
       };
 
       var applyApp = function () {
-        var root = document.documentElement;
-        var dark = app.theme === 'dark';
-        var cAlpha = app.cardOpacity / 100;
-
+        var root = document.documentElement, dark = app.theme === 'dark', cAlpha = app.cardOpacity / 100;
         root.classList.toggle('dark', dark);
         root.style.setProperty('--card-opacity', cAlpha.toFixed(2));
         root.style.setProperty('--card-opacity-hover', Math.min(0.95, cAlpha + (dark ? 0.14 : 0.16)).toFixed(2));
@@ -1663,8 +1471,7 @@
         var parts = String(id || '').trim().split(/[:/]/);
         if (parts.length !== 2 || !parts[0] || !parts[1]) return '';
         var base = HTTPS + 'api.iconify.design/' + encodeURIComponent(parts[0]) + '/' + encodeURIComponent(parts[1]) + '.svg';
-        if (isColorIconPack(id)) return base;
-        return base + '?color=' + (hex || '%23ffffff');
+        return isColorIconPack(id) ? base : (base + '?color=' + (hex || '%23ffffff'));
       };
 
       var renderIcon = function (ic, sz) {
@@ -1673,14 +1480,12 @@
         var fb = ICON_PATHS[o.fallback] ? o.fallback : 'link';
 
         if (o.type === 'emoji' && o.value) {
-          var emojiSize = size.indexOf('w-5') !== -1 ? 'text-xl' : 'text-2xl';
-          return '<span class="' + emojiSize + ' leading-none select-none drop-shadow-sm">' + esc(o.value) + '</span>';
+          return '<span class="' + (size.indexOf('w-5') !== -1 ? 'text-xl' : 'text-2xl') + ' leading-none select-none drop-shadow-sm">' + esc(o.value) + '</span>';
         }
         if (o.type === 'iconify' && o.value) {
           var u = iconifyUrl(o.value, '%23ffffff');
           if (u) {
-            var isCol = isColorIconPack(o.value);
-            var imgSz = isCol ? (size.indexOf('w-5') !== -1 ? 'w-6 h-6' : 'w-7 h-7') : size;
+            var imgSz = isColorIconPack(o.value) ? (size.indexOf('w-5') !== -1 ? 'w-6 h-6' : 'w-7 h-7') : size;
             return '<img src="' + u + '" alt="" class="' + imgSz + ' object-contain drop-shadow-sm" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'inline-flex\';" />' +
               '<span style="display:none" class="' + size + ' items-center justify-center text-white">' + svgWrap(fb) + '</span>';
           }
@@ -1725,14 +1530,11 @@
         $('portalHeroHeader').classList.toggle('hidden', inFolder);
         $('folderViewHeader').classList.toggle('hidden', !inFolder);
         $('addBtnLabel').textContent = ctx.depth >= MAX_FOLDER_DEPTH ? 'Tambah Link' : 'Tambah Link / Folder';
-        $('searchInput').placeholder = inFolder
-          ? ('Cari di dalam "' + ctx.folder.title + '"...')
-          : 'Cari tautan atau folder IGD...';
+        $('searchInput').placeholder = inFolder ? ('Cari di dalam "' + ctx.folder.title + '"...') : 'Cari tautan atau folder IGD...';
 
         if (!inFolder) return;
 
-        var f = ctx.folder;
-        var ac = ACCENTS[f.accent] || ACCENTS.amber;
+        var f = ctx.folder, ac = ACCENTS[f.accent] || ACCENTS.amber;
         $('activeFolderIcon').className = 'w-12 h-12 rounded-2xl bg-gradient-to-br ' + ac.grad + ' ' + ac.shadow + ' shadow-lg flex items-center justify-center shrink-0 ring-1 ring-white/20';
         $('activeFolderIcon').innerHTML = renderIcon(f.icon, 'w-6 h-6');
         $('activeFolderTitle').textContent = f.title;
@@ -1743,11 +1545,9 @@
         ctx.trail.forEach(function (node, idx) {
           var isLast = idx === ctx.trail.length - 1;
           crumbs += '<span class="opacity-50 mx-0.5">/</span>';
-          if (isLast) {
-            crumbs += '<span class="font-bold text-slate-900 dark:text-white truncate max-w-[110px]">' + esc(node.title) + '</span>';
-          } else {
-            crumbs += '<button type="button" data-crumb-depth="' + (idx + 1) + '" class="hover:underline text-teal-700 dark:text-cyan-300 cursor-pointer truncate max-w-[90px]">' + esc(node.title) + '</button>';
-          }
+          crumbs += isLast
+            ? '<span class="font-bold text-slate-900 dark:text-white truncate max-w-[110px]">' + esc(node.title) + '</span>'
+            : '<button type="button" data-crumb-depth="' + (idx + 1) + '" class="hover:underline text-teal-700 dark:text-cyan-300 cursor-pointer truncate max-w-[90px]">' + esc(node.title) + '</button>';
         });
         $('folderBreadcrumbs').innerHTML = crumbs;
       };
@@ -1756,13 +1556,8 @@
         var ctx = getActiveContext();
         renderFolderHeader(ctx);
 
-        var box = $('linksContainer');
-        var empty = $('emptyState');
-        var q = searchQ.trim().toLowerCase();
-
-        var entries = q
-          ? searchTree(ctx.list, q, [])
-          : ctx.list.map(function (it) { return { item: it, path: [] }; });
+        var box = $('linksContainer'), empty = $('emptyState'), q = searchQ.trim().toLowerCase();
+        var entries = q ? searchTree(ctx.list, q, []) : ctx.list.map(function (it) { return { item: it, path: [] }; });
 
         if (!entries.length) {
           box.innerHTML = '';
@@ -1781,8 +1576,7 @@
         empty.classList.add('hidden');
 
         box.innerHTML = entries.map(function (entry, idx) {
-          var item = entry.item;
-          var isFolder = item.type === 'folder';
+          var item = entry.item, isFolder = item.type === 'folder';
           var ac = ACCENTS[item.accent] || (isFolder ? ACCENTS.amber : ACCENTS.teal);
           var realIdx = !q ? ctx.list.findIndex(function (l) { return l.id === item.id; }) : -1;
           var pathPill = entry.path.length
@@ -1818,9 +1612,7 @@
                   '</div>' +
                   '<div class="flex-1 min-w-0">' +
                     pathPill +
-                    '<div class="flex items-center gap-1.5">' +
-                      '<h3 class="text-crisp text-[15px] font-bold text-slate-900 dark:text-white truncate group-hover:text-teal-700 dark:group-hover:text-cyan-300 transition-colors">' + esc(item.title) + '</h3>' +
-                    '</div>' +
+                    '<h3 class="text-crisp text-[15px] font-bold text-slate-900 dark:text-white truncate group-hover:text-teal-700 dark:group-hover:text-cyan-300 transition-colors">' + esc(item.title) + '</h3>' +
                     '<p class="text-crisp text-xs font-medium text-slate-700 dark:text-slate-200/85 truncate mt-0.5">' + esc(folderSub) + '</p>' +
                   '</div>' +
                   '<div class="flex items-center gap-1.5 shrink-0">' +
@@ -1877,9 +1669,7 @@
       };
 
       var moveLink = function (idx, dir) {
-        var ctx = getActiveContext();
-        var list = ctx.list;
-        var next = idx + dir;
+        var list = getActiveContext().list, next = idx + dir;
         if (next < 0 || next >= list.length) return;
         var tmp = list[idx]; list[idx] = list[next]; list[next] = tmp;
         renderLinks();
@@ -1908,33 +1698,24 @@
       var applyItemTypeUI = function (type) {
         pickedType = type === 'folder' ? 'folder' : 'link';
         var isFolder = pickedType === 'folder';
-
         var activeCls = 'flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer bg-white dark:bg-slate-900 text-teal-600 dark:text-cyan-300 shadow-sm ring-1 ring-teal-500/40';
         var idleCls = 'flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200';
+
         $('typeBtnLink').className = isFolder ? idleCls : activeCls;
         $('typeBtnFolder').className = isFolder ? activeCls : idleCls;
-
         $('urlFieldWrap').classList.toggle('hidden', isFolder);
         $('inputUrl').required = !isFolder;
         if (isFolder) $('faviconSuggestionWrap').classList.add('hidden');
 
         $('titleFieldLabel').innerHTML = (isFolder ? 'Nama Folder ' : 'Judul Link ') + '<span class="text-rose-500">*</span>';
-        $('inputTitle').placeholder = isFolder
-          ? 'Contoh: Formulir IGD, SOP Klinis, Jadwal Jaga...'
-          : 'Contoh: Jadwal Dokter, Stok Obat, Grup WA IGD...';
-        $('inputSubtitle').placeholder = isFolder
-          ? 'Keterangan singkat isi folder (opsional)'
-          : 'Keterangan singkat di bawah judul';
+        $('inputTitle').placeholder = isFolder ? 'Contoh: Formulir IGD, SOP Klinis, Jadwal Jaga...' : 'Contoh: Jadwal Dokter, Stok Obat, Grup WA IGD...';
+        $('inputSubtitle').placeholder = isFolder ? 'Keterangan singkat isi folder (opsional)' : 'Keterangan singkat di bawah judul';
         $('submitLinkBtn').textContent = isFolder ? 'Simpan Folder' : 'Simpan Link';
 
         if (!manualIconPicked) {
-          if (isFolder) {
-            pickedIcon = { type: 'local', value: 'folder', fallback: 'folder' };
-            if (pickedAccent === 'teal') pickedAccent = 'amber';
-          } else {
-            pickedIcon = { type: 'local', value: 'link', fallback: 'link' };
-            if (pickedAccent === 'amber') pickedAccent = 'teal';
-          }
+          pickedIcon = { type: 'local', value: isFolder ? 'folder' : 'link', fallback: isFolder ? 'folder' : 'link' };
+          if (isFolder && pickedAccent === 'teal') pickedAccent = 'amber';
+          if (!isFolder && pickedAccent === 'amber') pickedAccent = 'teal';
           renderAccents();
           renderLocalIcons($('manualIconSearch').value);
         }
@@ -1942,27 +1723,19 @@
       };
 
       var populateParentFolderSelect = function (selectedParentId, editingItem) {
-        var isEditingFolder = editingItem && editingItem.type === 'folder';
-        var subtreeH = isEditingFolder ? getSubtreeHeight(editingItem) : 0;
-        var maxParentDepth = (pickedType === 'folder')
-          ? (MAX_FOLDER_DEPTH - 1 - subtreeH)
-          : MAX_FOLDER_DEPTH;
+        var subtreeH = (editingItem && editingItem.type === 'folder') ? getSubtreeHeight(editingItem) : 0;
+        var maxParentDepth = (pickedType === 'folder') ? (MAX_FOLDER_DEPTH - 1 - subtreeH) : MAX_FOLDER_DEPTH;
+        var opts = [{ id: '', label: '🏠 Beranda (Dashboard Utama)' }];
 
-        var opts = [{ id: '', label: '🏠 Beranda (Dashboard Utama)', depth: 0 }];
         if (maxParentDepth >= 1) {
-          var folders = collectFolderOptions(links, 1, '', editingItem ? editingItem.id : null, maxParentDepth);
-          folders.forEach(function (f) {
-            opts.push({ id: f.id, label: '📁 ' + f.label, depth: f.depth });
+          collectFolderOptions(links, 1, '', editingItem ? editingItem.id : null, maxParentDepth).forEach(function (f) {
+            opts.push({ id: f.id, label: '📁 ' + f.label });
           });
         }
 
         var sel = $('inputParentFolder');
-        sel.innerHTML = opts.map(function (o) {
-          return '<option value="' + esc(o.id) + '">' + esc(o.label) + '</option>';
-        }).join('');
-
-        var valid = opts.some(function (o) { return o.id === selectedParentId; });
-        sel.value = valid ? selectedParentId : '';
+        sel.innerHTML = opts.map(function (o) { return '<option value="' + esc(o.id) + '">' + esc(o.label) + '</option>'; }).join('');
+        sel.value = opts.some(function (o) { return o.id === selectedParentId; }) ? selectedParentId : '';
       };
 
       var updatePreview = function () {
@@ -1971,18 +1744,15 @@
         var sub = $('inputSubtitle').value.trim() || (isFolder ? 'Buka folder • Kumpulan link di dalamnya' : (getHost($('inputUrl').value) || 'Deskripsi singkat tautan'));
         var ac = ACCENTS[pickedAccent] || (isFolder ? ACCENTS.amber : ACCENTS.teal);
 
-        var badgeHtml = isFolder
-          ? '<span class="shrink-0 px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-[10px] font-bold text-amber-700 dark:text-amber-300">Folder</span>'
-          : '';
-
         $('liveCardPreview').innerHTML =
           '<div class="relative w-11 h-11 rounded-2xl bg-gradient-to-br ' + ac.grad + ' ' + ac.shadow + ' shadow-md flex items-center justify-center shrink-0">' +
             renderIcon(pickedIcon, 'w-5 h-5') +
             (isFolder ? '<span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-slate-900 border border-white/40 text-amber-300 flex items-center justify-center"><svg class="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"/></svg></span>' : '') +
           '</div>' +
           '<div class="flex-1 min-w-0">' +
-            '<div class="flex items-center gap-1.5"><div class="text-sm font-bold text-slate-900 dark:text-white truncate">' + esc(title) + '</div>' + badgeHtml + '</div>' +
-            '<div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">' + esc(sub) + '</div>' +
+            '<div class="flex items-center gap-1.5"><div class="text-sm font-bold text-slate-900 dark:text-white truncate">' + esc(title) + '</div>' +
+            (isFolder ? '<span class="shrink-0 px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-[10px] font-bold text-amber-700 dark:text-amber-300">Folder</span>' : '') +
+            '</div><div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">' + esc(sub) + '</div>' +
           '</div>';
       };
 
@@ -1995,9 +1765,7 @@
       };
 
       var renderLocalIcons = function (filter) {
-        var low = String(filter || '').trim().toLowerCase();
-        var rule = matchRule(low);
-        var all = Object.keys(ICON_PATHS);
+        var low = String(filter || '').trim().toLowerCase(), rule = matchRule(low), all = Object.keys(ICON_PATHS);
         var keys = low ? all.filter(function (k) { return k.indexOf(low) !== -1 || (rule && rule.local === k); }) : all;
         if (!keys.length) keys = all;
 
@@ -2013,9 +1781,7 @@
         $('iconSourceTabs').innerHTML = ICON_SOURCES.map(function (src) {
           var active = pickedIconSource === src.id;
           return '<button type="button" data-icon-source="' + src.id + '" class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all cursor-pointer ' +
-            (active
-              ? 'bg-teal-600 text-white border-teal-600 shadow-sm'
-              : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-teal-400') + '">' +
+            (active ? 'bg-teal-600 text-white border-teal-600 shadow-sm' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-teal-400') + '">' +
             esc(src.label) + '</button>';
         }).join('');
 
@@ -2079,8 +1845,7 @@
           $('faviconSuggestionWrap').classList.add('hidden');
         }
 
-        var onlineWrap = $('onlineIconsWrap');
-        var spinner = $('iconSearchSpinner');
+        var onlineWrap = $('onlineIconsWrap'), spinner = $('iconSearchSpinner');
         if (!navigator.onLine) {
           onlineWrap.classList.add('hidden');
           if (!manualIconPicked && rule) selectIcon('local', rule.local, rule.local, false);
@@ -2111,8 +1876,8 @@
           .then(function (data) {
             var list = Array.isArray(data.icons) ? data.icons : [];
             if (!list.length && sourceObj.prefixes) {
-              return fetchIcons('').then(function (fallbackData) {
-                return { icons: Array.isArray(fallbackData.icons) ? fallbackData.icons : [], usedGlobalFallback: true };
+              return fetchIcons('').then(function (fbData) {
+                return { icons: Array.isArray(fbData.icons) ? fbData.icons : [], usedGlobalFallback: true };
               });
             }
             return { icons: list, usedGlobalFallback: false };
@@ -2131,9 +1896,7 @@
               updatePreview();
             }
             var hex = document.documentElement.classList.contains('dark') ? '%23e2e8f0' : '%230f172a';
-            $('onlineIconsHeading').textContent = result.usedGlobalFallback
-              ? 'Hasil Global (200+ Pack)'
-              : ('Hasil: ' + sourceObj.label.replace(/^[^\s]+\s/, ''));
+            $('onlineIconsHeading').textContent = result.usedGlobalFallback ? 'Hasil Global (200+ Pack)' : ('Hasil: ' + sourceObj.label.replace(/^[^\s]+\s/, ''));
             $('onlineIconsCount').textContent = list.length + ' ikon';
 
             $('onlineIconsGrid').innerHTML = list.map(function (id) {
@@ -2162,19 +1925,13 @@
       };
 
       var openLinkForm = function (item, defaultType, defaultParentId) {
-        var ctx = getActiveContext();
-        var isEdit = Boolean(item);
+        var ctx = getActiveContext(), isEdit = Boolean(item);
         var foundMeta = isEdit ? findItemWithParent(links, item.id) : null;
-        var initialParent = isEdit
-          ? (foundMeta ? foundMeta.parentId : '')
-          : (typeof defaultParentId === 'string' ? defaultParentId : (ctx.folder ? ctx.folder.id : ''));
-
+        var initialParent = isEdit ? (foundMeta ? foundMeta.parentId : '') : (typeof defaultParentId === 'string' ? defaultParentId : (ctx.folder ? ctx.folder.id : ''));
         var type = isEdit ? (item.type === 'folder' ? 'folder' : 'link') : (defaultType || 'link');
         var canCreateSubfolder = ctx.depth < MAX_FOLDER_DEPTH;
 
-        $('linkModalTitle').textContent = isEdit
-          ? (type === 'folder' ? 'Edit Folder' : 'Edit Tautan')
-          : 'Tambah Link / Folder';
+        $('linkModalTitle').textContent = isEdit ? (type === 'folder' ? 'Edit Folder' : 'Edit Tautan') : 'Tambah Link / Folder';
         $('linkModalSubtitle').textContent = isEdit
           ? 'Perbarui detail atau pindahkan lokasi penyimpanan'
           : (ctx.folder ? ('Menambahkan ke dalam folder: ' + ctx.folder.title) : 'Pilih Link langsung atau Folder berisi kumpulan link');
@@ -2195,9 +1952,7 @@
         $('faviconSuggestionWrap').classList.add('hidden');
 
         pickedAccent = (isEdit && item.accent) || (type === 'folder' ? 'amber' : 'teal');
-        pickedIcon = (isEdit && item.icon)
-          ? Object.assign({}, item.icon)
-          : { type: 'local', value: type === 'folder' ? 'folder' : 'link', fallback: type === 'folder' ? 'folder' : 'link' };
+        pickedIcon = (isEdit && item.icon) ? Object.assign({}, item.icon) : { type: 'local', value: type === 'folder' ? 'folder' : 'link', fallback: type === 'folder' ? 'folder' : 'link' };
         pickedIconSource = (isEdit && item.icon && (item.icon.type === 'emoji' || item.icon.type === 'url')) ? 'custom' : 'all';
         onlineIconLimit = 30;
         manualIconPicked = isEdit;
@@ -2213,9 +1968,7 @@
         renderAccents();
         renderLocalIcons('');
         updatePreview();
-        if (pickedIconSource !== 'custom') {
-          searchOnlineIcons(isEdit ? item.title : (type === 'folder' ? 'folder' : 'medical'), true, 30);
-        }
+        if (pickedIconSource !== 'custom') searchOnlineIcons(isEdit ? item.title : (type === 'folder' ? 'folder' : 'medical'), true, 30);
 
         toggleModal('linkModal', true);
         if (!isEdit) setTimeout(function () { $('inputTitle').focus(); }, 80);
@@ -2239,7 +1992,6 @@
         if (window.__PORTAL_IGD_BOOTED__) return;
         window.__PORTAL_IGD_BOOTED__ = true;
 
-        // Hydrate data awal
         if (INIT_DATA && Array.isArray(INIT_DATA.links)) {
           links = normalizeItemsTree(INIT_DATA.links, 0);
           storage.set(STORE.LINKS, JSON.stringify(links));
@@ -2275,62 +2027,22 @@
         });
         window.addEventListener('offline', function () { setSyncUI('offline'); });
 
-        // Auto-sync saat pengguna kembali membuka tab / aplikasi di HP
         document.addEventListener('visibilitychange', function () {
-          if (document.visibilityState === 'visible' && hasBackend() && navigator.onLine && !syncing) {
-            syncFromCloud(false, true);
-          }
+          if (document.visibilityState === 'visible' && hasBackend() && navigator.onLine && !syncing) syncFromCloud(false, true);
         });
         window.addEventListener('focus', function () {
-          if (hasBackend() && navigator.onLine && !syncing) {
-            syncFromCloud(false, true);
-          }
+          if (hasBackend() && navigator.onLine && !syncing) syncFromCloud(false, true);
         });
-
-        // Auto-sync berkala setiap 15 detik agar perubahan antarperangkat langsung masuk tanpa refresh
         setInterval(function () {
-          if (document.visibilityState === 'visible' && hasBackend() && navigator.onLine && !syncing && !editMode) {
-            syncFromCloud(false, true);
-          }
+          if (document.visibilityState === 'visible' && hasBackend() && navigator.onLine && !syncing && !editMode) syncFromCloud(false, true);
         }, AUTO_SYNC_INTERVAL_MS);
-
-        // Tombol "Hubungkan" pada banner mode lokal
-        $('openServerSetupBtn').addEventListener('click', function () {
-          $('settingsDrawer').classList.remove('hidden');
-          $('settingsChevron').style.transform = 'rotate(180deg)';
-          setTimeout(function () { $('inputGasServerUrl').focus(); }, 60);
-        });
-
-        // Simpan URL Server GAS dari Pengaturan
-        $('saveGasServerUrlBtn').addEventListener('click', function () {
-          var raw = $('inputGasServerUrl').value.trim();
-          if (!raw) {
-            storage.del(STORE.GAS_URL);
-            lastServerUpdatedAt = '';
-            storage.del(STORE.LAST_SYNC_AT);
-            setSyncUI(hasBackend() ? 'online' : 'local');
-            showToast('URL server kustom dihapus');
-            return;
-          }
-          var norm = normalizeUrl(raw).split('?')[0];
-          if (!isValidGasExecUrl(norm)) {
-            showToast('URL harus berupa link Google Apps Script Web App (/exec)', true);
-            return;
-          }
-          storage.set(STORE.GAS_URL, norm);
-          lastServerUpdatedAt = '';
-          storage.del(STORE.LAST_SYNC_AT);
-          updateServerConnectionUI();
-          syncFromCloud(true, false);
-        });
 
         // Navigasi Folder & Breadcrumb
         $('folderBackBtn').addEventListener('click', navigateBackFolder);
         $('folderBreadcrumbs').addEventListener('click', function (e) {
           var b = e.target.closest('button[data-crumb-depth]');
           if (!b) return;
-          var depth = Number(b.dataset.crumbDepth);
-          folderStack = folderStack.slice(0, depth);
+          folderStack = folderStack.slice(0, Number(b.dataset.crumbDepth));
           if (searchQ) clearSearchInput();
           renderLinks();
         });
@@ -2350,8 +2062,7 @@
           e.preventDefault();
           var btn = $('submitPinBtn');
           if (btn.disabled) return;
-          var pin = $('inputAdminPin').value.trim();
-          var errEl = $('pinErrorMsg');
+          var pin = $('inputAdminPin').value.trim(), errEl = $('pinErrorMsg');
           if (!pin) { errEl.textContent = 'Masukkan PIN Admin terlebih dahulu.'; errEl.classList.remove('hidden'); return; }
 
           var seq = ++pinSeq;
@@ -2413,8 +2124,7 @@
         $('verifyOldPinForm').addEventListener('submit', function (e) {
           e.preventDefault();
           if ($('verifyOldPinBtn').disabled) return;
-          var oldP = $('inputOldPin').value.trim();
-          var errEl = $('verifyOldPinErrorMsg');
+          var oldP = $('inputOldPin').value.trim(), errEl = $('verifyOldPinErrorMsg');
           errEl.classList.add('hidden');
           setBtnBusy('verifyOldPinBtn', true, 'Memeriksa...', 'Verifikasi PIN');
 
@@ -2441,9 +2151,7 @@
         $('saveNewPinForm').addEventListener('submit', function (e) {
           e.preventDefault();
           if ($('submitChangePinBtn').disabled) return;
-          var newP = $('inputNewPin').value.trim();
-          var confP = $('inputConfirmNewPin').value.trim();
-          var errEl = $('saveNewPinErrorMsg');
+          var newP = $('inputNewPin').value.trim(), confP = $('inputConfirmNewPin').value.trim(), errEl = $('saveNewPinErrorMsg');
           errEl.classList.add('hidden');
 
           if (newP.length < 4 || newP.length > 16) { errEl.textContent = 'PIN baru harus 4 sampai 16 karakter.'; errEl.classList.remove('hidden'); return; }
@@ -2506,8 +2214,7 @@
           pickedIconSource = b.dataset.iconSource;
           renderIconSourceTabs();
           if (pickedIconSource !== 'custom') {
-            var q = $('manualIconSearch').value.trim() || $('inputTitle').value.trim();
-            searchOnlineIcons(q, true, 30);
+            searchOnlineIcons($('manualIconSearch').value.trim() || $('inputTitle').value.trim(), true, 30);
           }
         });
 
@@ -2521,8 +2228,7 @@
         });
 
         $('loadMoreIconsBtn').addEventListener('click', function () {
-          var nextLimit = Math.min(90, onlineIconLimit + 30);
-          searchOnlineIcons(lastOnlineQuery || $('manualIconSearch').value || $('inputTitle').value, true, nextLimit);
+          searchOnlineIcons(lastOnlineQuery || $('manualIconSearch').value || $('inputTitle').value, true, Math.min(90, onlineIconLimit + 30));
         });
 
         $('customEmojiGrid').addEventListener('click', function (e) {
@@ -2562,8 +2268,7 @@
           e.preventDefault();
           if ($('submitLinkBtn').disabled) return;
 
-          var editId = $('editLinkId').value;
-          var isFolder = pickedType === 'folder';
+          var editId = $('editLinkId').value, isFolder = pickedType === 'folder';
           var title = $('inputTitle').value.trim();
           var url = isFolder ? '' : normalizeUrl($('inputUrl').value);
           var subtitle = $('inputSubtitle').value.trim();
@@ -2596,24 +2301,8 @@
               return;
             }
             var updated = isFolder
-              ? {
-                  id: existing.item.id,
-                  type: 'folder',
-                  title: title,
-                  subtitle: subtitle,
-                  accent: pickedAccent,
-                  icon: Object.assign({}, pickedIcon),
-                  items: Array.isArray(existing.item.items) ? existing.item.items : [],
-                }
-              : {
-                  id: existing.item.id,
-                  type: 'link',
-                  title: title,
-                  url: url,
-                  subtitle: subtitle,
-                  accent: pickedAccent,
-                  icon: Object.assign({}, pickedIcon),
-                };
+              ? { id: existing.item.id, type: 'folder', title: title, subtitle: subtitle, accent: pickedAccent, icon: Object.assign({}, pickedIcon), items: Array.isArray(existing.item.items) ? existing.item.items : [] }
+              : { id: existing.item.id, type: 'link', title: title, url: url, subtitle: subtitle, accent: pickedAccent, icon: Object.assign({}, pickedIcon) };
 
             if (existing.parentId === targetParentId) {
               existing.parentList[existing.index] = updated;
@@ -2623,35 +2312,13 @@
             }
           } else {
             var newEntry = isFolder
-              ? {
-                  id: targetId,
-                  type: 'folder',
-                  title: title,
-                  subtitle: subtitle,
-                  accent: pickedAccent,
-                  icon: Object.assign({}, pickedIcon),
-                  items: [],
-                }
-              : {
-                  id: targetId,
-                  type: 'link',
-                  title: title,
-                  url: url,
-                  subtitle: subtitle,
-                  accent: pickedAccent,
-                  icon: Object.assign({}, pickedIcon),
-                };
+              ? { id: targetId, type: 'folder', title: title, subtitle: subtitle, accent: pickedAccent, icon: Object.assign({}, pickedIcon), items: [] }
+              : { id: targetId, type: 'link', title: title, url: url, subtitle: subtitle, accent: pickedAccent, icon: Object.assign({}, pickedIcon) };
             getTargetArray(targetParentId).push(newEntry);
           }
 
           if (searchQ) clearSearchInput();
-
-          if (targetParentId) {
-            var pathToParent = findPathIdsToItem(links, targetParentId);
-            if (pathToParent) folderStack = pathToParent;
-          } else {
-            folderStack = [];
-          }
+          folderStack = targetParentId ? (findPathIdsToItem(links, targetParentId) || []) : [];
 
           var okMsg = editId
             ? (isFolder ? 'Folder berhasil diperbarui di semua perangkat!' : 'Tautan berhasil diperbarui di semua perangkat!')
@@ -2665,9 +2332,7 @@
             })
             .catch(function () {
               setBtnBusy('submitLinkBtn', false, 'Menyimpan...', idleLabel);
-              links = backup;
-              renderLinks();
-              showToast('Terjadi kesalahan saat menyimpan', true);
+              links = backup; renderLinks(); showToast('Terjadi kesalahan saat menyimpan', true);
             });
         });
 
@@ -2680,10 +2345,7 @@
           if (act === 'open-folder') {
             openFolderById(id);
           } else if (act === 'quick-add-in-folder') {
-            requireAdmin(function () {
-              openFolderById(id);
-              openLinkForm(null, 'link', id);
-            });
+            requireAdmin(function () { openFolderById(id); openLinkForm(null, 'link', id); });
           } else if (act === 'copy') {
             var found = findItemWithParent(links, id);
             if (found && found.item.url) copyText(found.item.url, 'Link ' + found.item.title + ' disalin!');
@@ -2700,15 +2362,12 @@
             requireAdmin(function () {
               var found = findItemWithParent(links, id);
               if (!found) return;
-              var it = found.item;
-              var isF = it.type === 'folder';
-              var st = isF ? getFolderStats(it) : null;
-              var confirmTitle = isF ? 'Hapus Folder?' : 'Hapus Tautan?';
+              var it = found.item, isF = it.type === 'folder', st = isF ? getFolderStats(it) : null;
               var confirmMsg = isF
                 ? ('Folder "' + it.title + '"' + (st.direct > 0 ? (' beserta ' + st.direct + ' item di dalamnya') : '') + ' akan dihapus dari portal semua staf.')
                 : ('Tautan "' + it.title + '" akan dihapus dari portal semua staf.');
 
-              askConfirm(confirmTitle, confirmMsg, function () {
+              askConfirm(isF ? 'Hapus Folder?' : 'Hapus Tautan?', confirmMsg, function () {
                 var backup = cloneData(links);
                 found.parentList.splice(found.index, 1);
                 renderLinks();
@@ -2727,10 +2386,7 @@
           $('clearSearchBtn').classList.toggle('flex', Boolean(searchQ));
           renderLinks();
         });
-        $('clearSearchBtn').addEventListener('click', function () {
-          clearSearchInput();
-          renderLinks();
-        });
+        $('clearSearchBtn').addEventListener('click', function () { clearSearchInput(); renderLinks(); });
         $('toggleEditModeBtn').addEventListener('click', function () {
           editMode ? toggleEditMode(true) : requireAdmin(function () { toggleEditMode(false); });
         });
@@ -2797,11 +2453,16 @@
           }
         });
 
-        // Settings, Transparansi, Background & Backup JSON
+        // Settings (Wajib PIN Admin saat dibuka), Transparansi, Background & Backup JSON
         $('toggleSettingsBtn').addEventListener('click', function () {
-          var hidden = $('settingsDrawer').classList.toggle('hidden');
-          $('settingsChevron').style.transform = hidden ? 'rotate(0deg)' : 'rotate(180deg)';
+          var isClosed = $('settingsDrawer').classList.contains('hidden');
+          if (isClosed) {
+            requireAdmin(function () { setSettingsOpen(true); });
+          } else {
+            setSettingsOpen(false);
+          }
         });
+
         $('themeToggleBtn').addEventListener('click', function () {
           app.theme = app.theme === 'dark' ? 'light' : 'dark';
           applyApp(); storage.set(STORE.APP, JSON.stringify(app));
@@ -2831,7 +2492,7 @@
 
         $('saveGlobalAppearanceBtn').addEventListener('click', function () {
           requireAdmin(function () {
-            if (!hasBackend()) { showToast('Tampilan tersimpan secara lokal (hubungkan server agar global)'); return; }
+            if (!hasBackend()) { showToast('Tampilan tersimpan secara lokal'); return; }
             setSyncUI('syncing');
             callServer('saveGlobalAppearance', adminPin, JSON.stringify(app), customBg)
               .then(function (res) {
@@ -2891,10 +2552,7 @@
           });
         });
 
-        // Tarik data terbaru dari Google Apps Script saat pertama kali dimuat di Vercel
-        if (hasBackend() && !INIT_DATA) {
-          syncFromCloud(false, false);
-        }
+        if (hasBackend() && !INIT_DATA) syncFromCloud(false, false);
       };
 
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
