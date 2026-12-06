@@ -2,7 +2,7 @@
  * ============================================================================
  * PORTAL DIGITAL IGD — GOOGLE APPS SCRIPT BACKEND (Code.gs) v6.1
  * Mendukung Folder / Grup Link (Nested Taplink), Chunked Properties, Cache,
- * LockService, Anti Multi-Account URL (/u/3/), dan doPost Fallback
+ * LockService, serta akses Hybrid (Google Apps Script & Vercel External Host)
  * ============================================================================
  */
 
@@ -15,7 +15,7 @@ const KEYS = {
   UPDATED_AT: PREFIX + 'UPDATED_AT',
 };
 
-const CACHE_CORE = 'PORTAL_IGD_CORE_V6_1';
+const CACHE_CORE = 'PORTAL_IGD_CORE_V6';
 const CACHE_PIN = 'PORTAL_IGD_PIN_V5';
 const CACHE_TTL = 300;
 const CHUNK_SIZE = 6000;
@@ -36,7 +36,7 @@ const DEFAULT_LINKS = [
     type: 'link',
     title: 'Jadwal Harian IGD',
     subtitle: 'Cek jadwal jaga & pembagian shift harian',
-    url: 'https://script.google.com/a/gmail.com/macros/s/AKfycbyh_FZiRJrrJzcdy8LkaZOQupgD9BczDm0d8OpHJhK264pyPRRRTRQuD8elgvIfGEgp/exec',
+    url: 'https://script.google.com/macros/s/AKfycbyh_FZiRJrrJzcdy8LkaZOQupgD9BczDm0d8OpHJhK264pyPRRRTRQuD8elgvIfGEgp/exec',
     accent: 'blue',
     icon: { type: 'local', value: 'calendar', fallback: 'calendar' },
   },
@@ -45,7 +45,7 @@ const DEFAULT_LINKS = [
     type: 'link',
     title: 'Laporan Shift IGD',
     subtitle: 'Input & rekap laporan serah terima jaga',
-    url: 'https://script.google.com/a/gmail.com/macros/s/AKfycbxevHe8z1tb72US7tcLIbPpf2ib6Ke53bC0HbnThcnqBzS8MMu0PSEhrqp3MfwMbWgH/exec',
+    url: 'https://script.google.com/macros/s/AKfycbxevHe8z1tb72US7tcLIbPpf2ib6Ke53bC0HbnThcnqBzS8MMu0PSEhrqp3MfwMbWgH/exec',
     accent: 'teal',
     icon: { type: 'local', value: 'clipboard', fallback: 'clipboard' },
   },
@@ -54,7 +54,7 @@ const DEFAULT_LINKS = [
     type: 'link',
     title: 'Code EMR',
     subtitle: 'Akses cepat sistem & kode EMR IGD',
-    url: 'https://script.google.com/a/gmail.com/macros/s/AKfycbxevHe8z1tb72US7tcLIbPpf2ib6Ke53bC0HbnThcnqBzS8MMu0PSEhrqp3MfwMbWgH/exec',
+    url: 'https://script.google.com/macros/s/AKfycbxevHe8z1tb72US7tcLIbPpf2ib6Ke53bC0HbnThcnqBzS8MMu0PSEhrqp3MfwMbWgH/exec',
     accent: 'rose',
     icon: { type: 'local', value: 'heart-pulse', fallback: 'heart-pulse' },
   },
@@ -70,45 +70,23 @@ const DEFAULT_LINKS = [
 ];
 
 /**
- * Bangun URL Web App yang aman dari bug redirect multi-akun Google (/macros/u/3/s/...)
+ * Render halaman utama Web App ATAU kembalikan JSON jika diminta via ?action=getPortalData
  */
-function buildSafePortalUrl_(rawUrl) {
-  const base = sanitizeUrl_(rawUrl);
-  if (!base) return '';
-
-  let ownerDomain = 'gmail.com';
-  try {
-    const email = Session.getEffectiveUser().getEmail() || '';
-    const atIdx = email.indexOf('@');
-    if (atIdx !== -1) {
-      const dom = email.slice(atIdx + 1).trim().toLowerCase();
-      if (dom) ownerDomain = dom;
-    }
-  } catch (e) {}
-
-  const m = base.match(/^https:\/\/script\.google\.com\/(?:a\/(?:macros\/[^/]+\/|[^/]+\/))?macros\/(?:u\/\d+\/)?s\/([^/?#]+)(\/exec(?:[?#].*)?)$/i);
-  if (!m) return base;
-
-  if (ownerDomain === 'gmail.com') {
-    return 'https://script.google.com/a/gmail.com/macros/s/' + m[1] + m[2];
+function doGet(e) {
+  const action = e && e.parameter && e.parameter.action;
+  if (action === 'getPortalData') {
+    return ContentService
+      .createTextOutput(JSON.stringify(getPortalData()))
+      .setMimeType(ContentService.MimeType.JSON);
   }
-  return 'https://script.google.com/a/macros/' + ownerDomain + '/s/' + m[1] + m[2];
-}
 
-/**
- * Render halaman utama Web App dengan data awal tertanam
- */
-function doGet() {
   const tpl = HtmlService.createTemplateFromFile('index');
   let webAppUrl = '';
-  try { webAppUrl = ScriptApp.getService().getUrl() || ''; } catch (e) {}
-  const cleanWebAppUrl = sanitizeUrl_(webAppUrl);
-  const safeWebAppUrl = buildSafePortalUrl_(cleanWebAppUrl);
+  try { webAppUrl = ScriptApp.getService().getUrl() || ''; } catch (err) {}
 
   const initialData = getPortalData();
   tpl.bootstrapJson = JSON.stringify({
-    webAppUrl: cleanWebAppUrl,
-    safeWebAppUrl: safeWebAppUrl || cleanWebAppUrl,
+    webAppUrl: webAppUrl,
     initialData: initialData.ok ? initialData : {
       ok: true,
       links: DEFAULT_LINKS,
@@ -125,7 +103,7 @@ function doGet() {
 }
 
 /**
- * Jalur cadangan HTTP POST saat google.script.run terhambat cookie/multi-login browser
+ * Jalur API HTTP POST untuk klien eksternal (Vercel) & fallback google.script.run
  */
 function doPost(e) {
   let res;
@@ -185,7 +163,7 @@ function getPortalData() {
       core = {
         links: links,
         appearance: appearance,
-        updatedAt: allProps[KEYS.UPDATED_AT] || new Date().toISOString(),
+        updatedAt: allProps[KEYS.UPDATED_AT] || 'initial',
       };
 
       try {
@@ -415,30 +393,13 @@ function clearCoreCache_() {
   try { CacheService.getScriptCache().remove(CACHE_CORE); } catch (e) {}
 }
 
-/**
- * Normalisasi URL & cegah bug multi-login Google (/macros/u/3/s/ & /drive/u/3/)
- */
 function sanitizeUrl_(raw) {
-  let s = String(raw || '').trim();
+  const s = String(raw || '').trim();
   if (!s) return '';
   const low = s.toLowerCase();
   if (low.startsWith('javascript:') || low.startsWith('data:') || low.startsWith('vbscript:')) return '';
-  if (!/^(https?:|mailto:|tel:)/i.test(s)) s = 'https://' + s;
-
-  // 1. Hapus segmen sesi multi-akun Google (/u/0/, /u/1/, /u/3/, dst.) pada Drive & Docs
-  s = s.replace(/^(https:\/\/(?:drive|docs)\.google\.com\/(?:drive|spreadsheets|document|presentation|forms))\/u\/\d+\//i, '$1/');
-
-  // 2. Normalisasi Google Apps Script Web App agar tidak gagal saat dibuka di HP multi-akun Gmail
-  const gasCustomDomain = s.match(/^https:\/\/script\.google\.com\/a\/macros\/([^/]+)\/s\/([^/?#]+)(\/(?:exec|dev)(?:[?#].*)?)$/i);
-  if (gasCustomDomain) {
-    return 'https://script.google.com/a/macros/' + gasCustomDomain[1] + '/s/' + gasCustomDomain[2] + gasCustomDomain[3];
-  }
-  const gasMatch = s.match(/^https:\/\/script\.google\.com\/(?:a\/gmail\.com\/)?macros\/(?:u\/\d+\/)?s\/([^/?#]+)(\/(?:exec|dev)(?:[?#].*)?)$/i);
-  if (gasMatch) {
-    return 'https://script.google.com/a/gmail.com/macros/s/' + gasMatch[1] + gasMatch[2];
-  }
-
-  return s;
+  if (/^(https?:|mailto:|tel:)/i.test(s)) return s;
+  return 'https://' + s;
 }
 
 function sanitizeAppearance_(obj) {
@@ -468,20 +429,14 @@ function readChunks_(allProps, key) {
 }
 
 function writeChunks_(props, key, value) {
-  const oldTotal = parseInt(props.getProperty(key + '_COUNT'), 10) || 0;
-  if (!value) {
-    deleteChunks_(props, key);
-    return;
-  }
+  deleteChunks_(props, key);
+  if (!value) return;
   const total = Math.ceil(value.length / CHUNK_SIZE);
   const batch = { [key + '_COUNT']: String(total) };
   for (let i = 0; i < total; i++) {
     batch[key + '_' + i] = value.substring(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
   }
   props.setProperties(batch, false);
-  for (let i = total; i < oldTotal; i++) {
-    props.deleteProperty(key + '_' + i);
-  }
 }
 
 function deleteChunks_(props, key) {
